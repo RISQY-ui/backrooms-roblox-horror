@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ca8a04" />
   <link rel="manifest" href="manifest.json" />
-  <title>THE BACKROOMS — Level 0 (Mabar &amp; Solo)</title>
+  <title>THE BACKROOMS — Level 0 (Mabar Killer vs Survivor)</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -122,7 +122,7 @@
 
     #toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 10, 8, 0.84); border: 1px solid rgba(254, 240, 138, 0.55);
+      background: rgba(10, 10, 8, 0.86); border: 1px solid rgba(254, 240, 138, 0.65);
       padding: 6px 12px; border-radius: 4px;
       font-size: 12px; font-weight: 700; color: #fef08a;
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
@@ -132,7 +132,7 @@
     /* Modals */
     .screen-overlay {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      padding: 12px; background: rgba(8, 7, 4, 0.68); z-index: 20;
+      padding: 12px; background: rgba(8, 7, 4, 0.72); z-index: 20;
       font-family: 'Segoe UI', system-ui, sans-serif;
       overflow-y: auto;
     }
@@ -163,11 +163,11 @@
     .diff-btn.active[data-diff="normal"] { background: rgba(202, 138, 4, 0.3); border-color: #fde047; color: #fde047; }
     .diff-btn.active[data-diff="hard"] { background: rgba(220, 38, 38, 0.3); border-color: #f87171; color: #f87171; }
 
-    /* Mabar / Multiplayer Panel */
+    /* Mabar Lobby */
     .mabar-box {
-      background: rgba(0, 0, 0, 0.42);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 8px; padding: 10px; margin-bottom: 12px;
+      border-radius: 8px; padding: 10px; margin-bottom: 10px;
       text-align: left;
     }
     .mabar-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
@@ -189,12 +189,25 @@
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
       color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+    .lobby-list {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px; padding: 6px 8px; margin-top: 6px;
+      font-size: 11px; color: #e2e8f0; max-height: 82px; overflow-y: auto;
+    }
+    .lobby-item { display: flex; justify-content: space-between; padding: 2px 0; }
+    .countdown-banner {
+      margin-top: 8px; padding: 7px; border-radius: 6px;
+      background: rgba(220, 38, 38, 0.25); border: 1px solid #f87171;
+      color: #fecaca; font-size: 13px; font-weight: 800; text-align: center;
+      display: none;
+    }
 
     .primary-btn {
       width: 100%; padding: 11px 16px;
       background: #ca8a04; color: #fff; border: none; border-radius: 8px;
       font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 8px;
     }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .primary-btn:active { transform: scale(0.98); }
     .app-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .sec-btn {
@@ -248,11 +261,11 @@
     <div class="top-bar">
       <div class="vhs-rec">
         <div class="rec-row"><span class="rec-dot"></span> REC • CAM-04</div>
-        <div class="vhs-sub">LVL 0 (40x40) [<span id="modeTag">NORMAL</span>] <span id="mabarTag"></span></div>
+        <div class="vhs-sub">LVL 0 [<span id="modeTag">NORMAL</span>] <span id="roleTag"></span></div>
       </div>
 
       <div class="obj-box">
-        <div class="obj-title">TARGET</div>
+        <div class="obj-title" id="objTitle">TARGET</div>
         <div class="obj-row">
           <span id="objLabel">BARANG</span>
           <span id="itemCounter" class="badge-cnt">[0/8]</span>
@@ -297,12 +310,12 @@
     <button id="sprintTouchBtn">RUN</button>
   </div>
 
-  <!-- Start Screen -->
+  <!-- Start / Lobby Screen -->
   <div id="startScreen" class="screen-overlay">
     <div class="modal-card">
-      <span class="badge-rblx">BACKROOMS LEVEL 0 • 40x40 MAP</span>
-      <h1>THE BACKROOMS: MABAR</h1>
-      <p>Map raksasa 40×40 (Aula Pilar, Zona Jamur, Zona Merah) dengan 8 barang &amp; mode Mabar P2P!</p>
+      <span class="badge-rblx">BACKROOMS LEVEL 0 • MABAR</span>
+      <h1>THE BACKROOMS: LEVEL 0</h1>
+      <p>Map 40×40! Di mode Mabar, 1 pemain dipilih acak jadi <strong>KILLER</strong> &amp; lainnya jadi <strong>SURVIVOR</strong>.</p>
 
       <div class="diff-group">
         <button class="diff-btn" data-diff="easy">EASY</button>
@@ -324,6 +337,7 @@
             <span class="room-status" id="hostStatus">Kode Room: <strong id="roomCodeTxt">----</strong></span>
             <button id="copyRoomBtn" class="copy-btn">📋 Salin Link</button>
           </div>
+          <div class="lobby-list" id="hostLobbyList"></div>
         </div>
         <div id="joinPanel" style="display:none">
           <div class="mabar-row">
@@ -331,7 +345,9 @@
             <button id="connectBtn" class="copy-btn">Gabung</button>
           </div>
           <div class="room-status" id="joinStatus">Masukkan 4 digit kode room temanmu.</div>
+          <div class="lobby-list" id="joinLobbyList" style="display:none"></div>
         </div>
+        <div id="countdownBanner" class="countdown-banner">Mulai dalam 5 detik...</div>
       </div>
 
       <button id="startBtn" class="primary-btn">MASUK KE LEVEL 0</button>
@@ -348,39 +364,24 @@
       <span id="endBadge" class="badge-rblx">SIGNAL LOST</span>
       <h1 id="endTitle">OOF! Kamu Tertangkap</h1>
       <p id="endDesc">Rekaman terputus.</p>
-      <button id="restartBtn" class="primary-btn">MAIN LAGI</button>
+      <button id="restartBtn" class="primary-btn">KEMBALI KE LOBI</button>
     </div>
   </div>
 
   <script>
   (() => {
-    // Register PWA Service Worker
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     let deferredPrompt = null;
-    const installAppBtn = document.getElementById('installAppBtn');
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else alert('Untuk menginstall jadi Aplikasi:\n• Android Chrome/Brave: Tekan menu titik tiga (⋮) -> "Tambahkan ke Layar Utama" / "Install App".\n• iPhone Safari: Tekan Share -> "Add to Home Screen".');
     });
-    installAppBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        alert('Untuk menginstall jadi Aplikasi di HP/PC:\n• Android Chrome/Brave: Tekan menu titik tiga (⋮) -> "Tambahkan ke Layar Utama" / "Install App".\n• iPhone Safari: Tekan ikon Share -> "Add to Home Screen".');
-      }
-    });
-
     document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
       const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Backrooms_Level0_Roblox.html';
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'Backrooms_Level0_Roblox.html'; a.click();
     });
 
     const canvas = document.getElementById('gameCanvas');
@@ -398,6 +399,7 @@
     const startBtn = document.getElementById('startBtn');
     const restartBtn = document.getElementById('restartBtn');
     const itemCounterEl = document.getElementById('itemCounter');
+    const objTitleEl = document.getElementById('objTitle');
     const objLabelEl = document.getElementById('objLabel');
     const staminaFill = document.getElementById('staminaFill');
     const batteryFill = document.getElementById('batteryFill');
@@ -409,7 +411,7 @@
     const vhsClock = document.getElementById('vhsClock');
     const bpmReadout = document.getElementById('bpmReadout');
     const modeTagEl = document.getElementById('modeTag');
-    const mabarTagEl = document.getElementById('mabarTag');
+    const roleTagEl = document.getElementById('roleTag');
 
     // ==========================================
     // PIXEL TEXTURES (64x64)
@@ -461,62 +463,31 @@
     }
 
     // ==========================================
-    // BIG 40x40 MULTI-SECTOR BACKROOMS MAP (SEEDED)
+    // BIG 40x40 MULTI-SECTOR BACKROOMS MAP
     // ==========================================
     const MAP_SIZE = 40;
     const MAP = Array.from({ length: MAP_SIZE }, () => new Uint8Array(MAP_SIZE));
-
     (function buildBigMap() {
       let seed = 133742;
       function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-
-      // Outer border
-      for (let i = 0; i < MAP_SIZE; i++) {
-        MAP[0][i] = 1; MAP[MAP_SIZE-1][i] = 1;
-        MAP[i][0] = 1; MAP[i][MAP_SIZE-1] = 1;
-      }
-
-      // Sector wall themes + sparse maze walls
+      for (let i = 0; i < MAP_SIZE; i++) { MAP[0][i] = 1; MAP[MAP_SIZE-1][i] = 1; MAP[i][0] = 1; MAP[i][MAP_SIZE-1] = 1; }
       for (let y = 1; y < MAP_SIZE - 1; y++) {
         for (let x = 1; x < MAP_SIZE - 1; x++) {
           let wType = 1;
-          if (x < 16 && y < 18) wType = 4;        // NW: Moldy Damp Zone
-          else if (x > 23 && y < 18) wType = 5;   // NE: Red Emergency Zone
-          else if (y > 28) wType = (rand() < 0.2 ? 3 : 1); // South: Graffiti Maintenance
-
-          // Place maze/room walls on odd grid intersections
+          if (x < 16 && y < 18) wType = 4;
+          else if (x > 23 && y < 18) wType = 5;
+          else if (y > 28) wType = (rand() < 0.2 ? 3 : 1);
           if (x % 2 === 0 && y % 2 === 0) {
             MAP[y][x] = wType;
-            const d = Math.floor(rand() * 4);
-            const dx = [1,-1,0,0][d], dy = [0,0,1,-1][d];
-            if (x + dx > 0 && x + dx < MAP_SIZE - 1 && y + dy > 0 && y + dy < MAP_SIZE - 1) {
-              MAP[y + dy][x + dx] = wType;
-            }
+            const d = Math.floor(rand() * 4), dx = [1,-1,0,0][d], dy = [0,0,1,-1][d];
+            if (x + dx > 0 && x + dx < MAP_SIZE - 1 && y + dy > 0 && y + dy < MAP_SIZE - 1) MAP[y + dy][x + dx] = wType;
           }
         }
       }
-
-      // Carve The Great Pillar Lobby in Center (x: 13..26, y: 13..26)
-      for (let y = 13; y <= 26; y++) {
-        for (let x = 13; x <= 26; x++) {
-          MAP[y][x] = (x % 3 === 0 && y % 3 === 0) ? 1 : 0;
-        }
-      }
-
-      // Carve main cardinal avenues so all 4 sectors & spawn/exit are 100% connected
-      for (let i = 1; i < MAP_SIZE - 1; i++) {
-        MAP[20][i] = 0; // East-West Main Hall
-        MAP[i][20] = 0; // North-South Main Hall
-        MAP[3][i] = 0;  // North Connector
-        MAP[36][i] = 0; // South Connector
-        MAP[i][3] = 0;  // West Connector
-        MAP[i][36] = 0; // East Connector
-      }
-
-      // Spawn safe area & North EXIT Door
+      for (let y = 13; y <= 26; y++) for (let x = 13; x <= 26; x++) MAP[y][x] = (x % 3 === 0 && y % 3 === 0) ? 1 : 0;
+      for (let i = 1; i < MAP_SIZE - 1; i++) { MAP[20][i] = 0; MAP[i][20] = 0; MAP[3][i] = 0; MAP[36][i] = 0; MAP[i][3] = 0; MAP[i][36] = 0; }
       for (let y = 35; y <= 38; y++) for (let x = 18; x <= 22; x++) MAP[y][x] = 0;
-      MAP[0][20] = 2; // EXIT Door
-      MAP[1][20] = 0;
+      MAP[0][20] = 2; MAP[1][20] = 0;
     })();
 
     function isWall(gx, gy) {
@@ -543,14 +514,15 @@
     });
 
     // ==========================================
-    // MABAR (P2P WEBRTC MULTIPLAYER VIA PEERJS)
+    // MABAR LOBBY, COUNTDOWN & RANDOM KILLER ROLE
     // ==========================================
     let netMode = 'solo'; // 'solo' | 'host' | 'join'
-    let peer = null;
-    let hostConn = null;
+    let peer = null, myPeerId = 'host', hostConn = null;
     const clientConns = new Map();
-    const remotePlayers = new Map(); // id -> { x, y, angle, name, alive }
-    let myRoomCode = '';
+    const lobbyPlayers = new Map(); // id -> { id, name, isHost }
+    const remotePlayers = new Map(); // id -> { id, x, y, angle, name, role, alive }
+    let myRoomCode = '', myRole = 'survivor', aiKiller = true;
+    let countdownInterval = null;
 
     const hostPanel = document.getElementById('hostPanel');
     const joinPanel = document.getElementById('joinPanel');
@@ -558,7 +530,31 @@
     const joinCodeInput = document.getElementById('joinCodeInput');
     const joinStatus = document.getElementById('joinStatus');
     const hostStatus = document.getElementById('hostStatus');
+    const hostLobbyList = document.getElementById('hostLobbyList');
+    const joinLobbyList = document.getElementById('joinLobbyList');
+    const countdownBanner = document.getElementById('countdownBanner');
     const playerNameInput = document.getElementById('playerNameInput');
+
+    function getMyName() { return (playerNameInput.value || 'Survivor').trim().slice(0, 12) || 'Survivor'; }
+
+    function renderLobbyList(listArr) {
+      const html = listArr.map(p => `<div class="lobby-item"><span>👤 ${p.name}</span><span style="color:${p.isHost ? '#fde047' : '#4ade80'}">${p.isHost ? 'HOST' : 'SIAP'}</span></div>`).join('');
+      hostLobbyList.innerHTML = html || '<div class="lobby-item">Menunggu pemain...</div>';
+      joinLobbyList.innerHTML = html || '<div class="lobby-item">Terhubung ke lobi...</div>';
+    }
+
+    function broadcastLobby(countdown = 0) {
+      lobbyPlayers.set(myPeerId, { id: myPeerId, name: getMyName(), isHost: true });
+      const list = Array.from(lobbyPlayers.values());
+      renderLobbyList(list);
+      const pkt = { type: 'lobby', players: list, countdown };
+      clientConns.forEach(c => { if (c.open) c.send(pkt); });
+    }
+
+    playerNameInput.addEventListener('input', () => {
+      if (netMode === 'host') broadcastLobby(0);
+      else if (netMode === 'join' && hostConn && hostConn.open) hostConn.send({ type: 'hello', name: getMyName() });
+    });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -567,40 +563,46 @@
         netMode = btn.dataset.net;
         hostPanel.style.display = netMode === 'host' ? 'block' : 'none';
         joinPanel.style.display = netMode === 'join' ? 'block' : 'none';
+        startBtn.disabled = false;
+        startBtn.textContent = netMode === 'host' ? 'MULAI PERTANDINGAN (5s)' : (netMode === 'join' ? 'MENUNGGU HOST MULAI...' : 'MASUK KE LEVEL 0');
+        if (netMode === 'join') startBtn.disabled = true;
         if (netMode === 'host') initHostPeer();
       });
     });
 
     function initHostPeer() {
-      if (typeof Peer === 'undefined') {
-        hostStatus.textContent = 'PeerJS tidak tersedia (offline). Gunakan Solo.';
-        return;
-      }
+      if (typeof Peer === 'undefined') { hostStatus.textContent = 'PeerJS offline. Gunakan mode Solo.'; return; }
       if (peer) peer.destroy();
+      clientConns.clear(); lobbyPlayers.clear();
       myRoomCode = String(Math.floor(1000 + Math.random() * 9000));
       roomCodeTxt.textContent = myRoomCode;
       peer = new Peer('backrooms-rblx-' + myRoomCode);
-      peer.on('open', () => {
-        hostStatus.innerHTML = `Kode Room: <strong id="roomCodeTxt">${myRoomCode}</strong> (0 teman)`;
+      peer.on('open', id => {
+        myPeerId = id;
+        hostStatus.innerHTML = `Kode Room: <strong id="roomCodeTxt">${myRoomCode}</strong>`;
+        broadcastLobby(0);
       });
       peer.on('connection', conn => {
         clientConns.set(conn.peer, conn);
+        lobbyPlayers.set(conn.peer, { id: conn.peer, name: 'Teman', isHost: false });
+        broadcastLobby(0);
+
         conn.on('data', d => {
-          if (d && d.type === 'state') {
+          if (!d) return;
+          if (d.type === 'hello') {
+            lobbyPlayers.set(conn.peer, { id: conn.peer, name: (d.name || 'Teman').slice(0, 12), isHost: false });
+            broadcastLobby(0);
+          } else if (d.type === 'state') {
             remotePlayers.set(conn.peer, d.player);
           }
         });
         conn.on('close', () => {
           clientConns.delete(conn.peer);
+          lobbyPlayers.delete(conn.peer);
           remotePlayers.delete(conn.peer);
-          updateHostCount();
+          broadcastLobby(0);
         });
-        updateHostCount();
       });
-    }
-
-    function updateHostCount() {
-      hostStatus.innerHTML = `Kode Room: <strong id="roomCodeTxt">${myRoomCode}</strong> (${clientConns.size} teman gabung)`;
     }
 
     document.getElementById('copyRoomBtn').addEventListener('click', () => {
@@ -617,33 +619,49 @@
       joinStatus.textContent = 'Menghubungkan...';
       if (peer) peer.destroy();
       peer = new Peer();
-      peer.on('open', () => {
+      peer.on('open', id => {
+        myPeerId = id;
         hostConn = peer.connect('backrooms-rblx-' + code);
         hostConn.on('open', () => {
-          joinStatus.textContent = `Terhubung ke Room ${code}! Klik MASUK KE LEVEL 0.`;
+          joinStatus.textContent = `Terhubung di Room ${code}! Menunggu Host memulai...`;
+          joinLobbyList.style.display = 'block';
+          hostConn.send({ type: 'hello', name: getMyName() });
         });
         hostConn.on('data', d => {
           if (!d) return;
-          if (d.type === 'world') {
+          if (d.type === 'lobby') {
+            renderLobbyList(d.players || []);
+            if (d.countdown > 0) {
+              countdownBanner.style.display = 'block';
+              countdownBanner.textContent = `Pertandingan dimulai dalam ${d.countdown} detik...`;
+            } else {
+              countdownBanner.style.display = 'none';
+            }
+          } else if (d.type === 'start') {
+            countdownBanner.style.display = 'none';
+            aiKiller = d.aiKiller;
+            myRole = (d.roles && d.roles[myPeerId]) || 'survivor';
+            beginMatch();
+          } else if (d.type === 'world') {
             monster.x = d.mx; monster.y = d.my; monster.chasing = d.mc;
             if (d.items) {
               d.items.forEach((col, i) => { if (items[i]) items[i].collected = col; });
               collectedCount = d.collectedCount;
               itemCounterEl.textContent = `[${collectedCount}/8]`;
-              if (collectedCount >= 8) { itemCounterEl.classList.add('done'); objLabelEl.textContent = 'EXIT (UTARA)'; }
+              if (collectedCount >= 8 && myRole === 'survivor') { itemCounterEl.classList.add('done'); objLabelEl.textContent = 'EXIT (UTARA)'; }
             }
             if (d.players) {
               remotePlayers.clear();
-              d.players.forEach(p => { if (p.id !== peer.id) remotePlayers.set(p.id, p); });
+              d.players.forEach(p => { if (p.id !== myPeerId) remotePlayers.set(p.id, p); });
             }
-            if (d.won && gameState === 'playing') endGame(true);
+            if (d.caughtId === myPeerId && gameState === 'playing') triggerJumpscare();
+            if (d.winner && gameState === 'playing') endGame(d.winner);
           }
         });
         hostConn.on('error', () => { joinStatus.textContent = 'Gagal terhubung ke room.'; });
       });
     }
 
-    // Auto-detect ?room=XXXX from shared URL
     const urlRoom = new URLSearchParams(location.search).get('room');
     if (urlRoom) {
       document.querySelector('[data-net="join"]').click();
@@ -720,7 +738,7 @@
     });
 
     // ==========================================
-    // GAME STATE (8 ITEMS ACROSS 40x40 MAP)
+    // GAME STATE
     // ==========================================
     let gameState = 'menu', startTimestamp = 0;
     let player = { x: 20.5, y: 36.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0, alive: true };
@@ -740,25 +758,46 @@
 
     function showToast(msg) {
       toastEl.textContent = msg; toastEl.style.opacity = '1';
-      clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
+      clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 3000);
     }
 
     function resetGame() {
       startTimestamp = performance.now();
-      player = { x: 20.5, y: 36.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0, alive: true };
+      const isKiller = myRole === 'killer';
+      player = {
+        x: isKiller ? 20.5 : 20.5,
+        y: isKiller ? 3.5 : 36.5,
+        angle: isKiller ? Math.PI / 2 : -Math.PI / 2,
+        stamina: 100, battery: 100, flashlight: true, bob: 0, alive: true
+      };
       flashlightBtn.textContent = '🔦 ON';
       collectedCount = 0;
       items = itemSpots.map(s => ({ ...s, collected: false }));
       monster = { x: 20.5, y: 3.5, pathTimer: 0, targetX: 20.5, targetY: 3.5, chasing: false };
       itemCounterEl.textContent = '[0/8]'; itemCounterEl.classList.remove('done');
-      objLabelEl.textContent = 'BARANG';
+      objTitleEl.textContent = isKiller ? 'MISI KILLER' : 'TARGET';
+      objLabelEl.textContent = isKiller ? 'BURU PEMAIN' : 'BARANG';
+      roleTagEl.textContent = netMode === 'solo' ? '' : (isKiller ? '• KILLER' : '• SURVIVOR');
+      roleTagEl.style.color = isKiller ? '#f87171' : '#4ade80';
       dangerOverlay.style.opacity = '0'; dangerFill.style.width = '0%';
       staminaFill.style.width = '100%'; batteryFill.style.width = '100%';
-      mabarTagEl.textContent = netMode === 'solo' ? '' : `• MABAR (${netMode.toUpperCase()})`;
+    }
+
+    function beginMatch() {
+      initAudio();
+      resetGame();
+      gameState = 'playing';
+      startScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      if (myRole === 'killer') {
+        showToast('KAMU TERPILIH JADI KILLER! Buru semua Survivor!');
+      } else {
+        showToast('KAMU SURVIVOR! Kumpulkan 8 barang & kabur ke EXIT!');
+      }
     }
 
     // ==========================================
-    // INPUT
+    // INPUT & START COUNTDOWN
     // ==========================================
     const keys = {};
     window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF' && gameState === 'playing') toggleFlashlight(); });
@@ -816,13 +855,61 @@
     canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
     startBtn.addEventListener('click', () => {
-      initAudio(); resetGame(); gameState = 'playing';
-      startScreen.classList.add('hidden');
-      showToast('Kumpulkan 8 barang di map 40x40 & hindari Entitas!');
+      initAudio();
+      if (netMode === 'solo') {
+        aiKiller = true; myRole = 'survivor';
+        beginMatch();
+      } else if (netMode === 'host') {
+        if (countdownInterval) return;
+        let sec = 5;
+        startBtn.disabled = true;
+        countdownBanner.style.display = 'block';
+        countdownBanner.textContent = `Pertandingan dimulai dalam ${sec} detik...`;
+        broadcastLobby(sec);
+        playTone(660, 0.08, 'triangle', 0.15);
+
+        countdownInterval = setInterval(() => {
+          sec--;
+          if (sec > 0) {
+            countdownBanner.textContent = `Pertandingan dimulai dalam ${sec} detik...`;
+            broadcastLobby(sec);
+            playTone(660, 0.08, 'triangle', 0.15);
+          } else {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            countdownBanner.style.display = 'none';
+            startBtn.disabled = false;
+
+            // Random Killer assignment if 2+ players
+            const ids = Array.from(lobbyPlayers.keys());
+            const roles = {};
+            if (ids.length >= 2) {
+              aiKiller = false;
+              const killerIdx = Math.floor(Math.random() * ids.length);
+              ids.forEach((id, idx) => { roles[id] = idx === killerIdx ? 'killer' : 'survivor'; });
+            } else {
+              aiKiller = true;
+              ids.forEach(id => { roles[id] = 'survivor'; });
+            }
+            myRole = roles[myPeerId] || 'survivor';
+            // Populate remotePlayers with assigned roles
+            remotePlayers.clear();
+            lobbyPlayers.forEach((lp, id) => {
+              if (id !== myPeerId) {
+                remotePlayers.set(id, { id, x: roles[id] === 'killer' ? 20.5 : 20.5, y: roles[id] === 'killer' ? 3.5 : 36.5, angle: 0, name: lp.name, role: roles[id], alive: true });
+              }
+            });
+            clientConns.forEach(c => { if (c.open) c.send({ type: 'start', roles, aiKiller }); });
+            beginMatch();
+          }
+        }, 1000);
+      }
     });
+
     restartBtn.addEventListener('click', () => {
-      initAudio(); resetGame(); gameState = 'playing';
       endScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      gameState = 'menu';
     });
 
     const jCanvas = document.getElementById('jumpscareCanvas'), jCtx = jCanvas.getContext('2d');
@@ -861,33 +948,33 @@
 
         for (let s = 0; s < 14; s++) { jCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.65)'; jCtx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 8); }
         if (elapsed < 950) requestAnimationFrame(drawJumpscareFrame);
-        else { jCanvas.style.display = 'none'; endGame(false); }
+        else { jCanvas.style.display = 'none'; endGame('killer'); }
       }
       requestAnimationFrame(drawJumpscareFrame);
     }
 
-    function endGame(won) {
-      gameState = won ? 'won' : 'lost';
+    function endGame(winner) {
+      const iWon = (winner === myRole);
+      gameState = iWon ? 'won' : 'lost';
       if (document.pointerLockElement) document.exitPointerLock();
       endScreen.classList.remove('hidden');
-      if (won) {
+      if (iWon) {
         playWinSound();
-        endBadge.textContent = 'SURVIVED'; endBadge.classList.add('win');
-        endTitle.textContent = 'Berhasil Keluar Level 0!';
-        endDesc.textContent = `Kamu lolos di mode ${DIFFICULTY_PRESETS[currentDiff].label} setelah mengumpulkan 8 barang!`;
+        endBadge.textContent = 'MENANG!'; endBadge.classList.add('win');
+        endTitle.textContent = myRole === 'killer' ? 'Semua Survivor Tertangkap!' : 'Berhasil Keluar Level 0!';
+        endDesc.textContent = myRole === 'killer' ? 'Kamu berhasil memburu semua pemain di Backrooms!' : 'Kamu lolos melewati Pintu EXIT!';
       } else {
-        endBadge.textContent = 'SIGNAL LOST'; endBadge.classList.remove('win');
-        endTitle.textContent = 'OOF! Kamu Tertangkap';
-        endDesc.textContent = `Rekaman terputus. Kamu mengumpulkan ${collectedCount} dari 8 barang.`;
+        endBadge.textContent = 'KALAH'; endBadge.classList.remove('win');
+        endTitle.textContent = myRole === 'killer' ? 'Survivor Berhasil Kabur!' : 'OOF! Kamu Tertangkap';
+        endDesc.textContent = `Pertandingan selesai (${collectedCount}/8 barang terkumpul).`;
       }
     }
 
     // ==========================================
-    // LINE-OF-SIGHT & BFS PATHFINDING (40x40)
+    // LINE-OF-SIGHT & BFS PATHFINDING
     // ==========================================
     function hasLineOfSight(x1, y1, x2, y2) {
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.ceil(dist * 3);
+      const dist = Math.hypot(x2 - x1, y2 - y1), steps = Math.ceil(dist * 3);
       for (let i = 1; i < steps; i++) {
         const t = i / steps;
         if (isWall(Math.floor(x1 + (x2 - x1) * t), Math.floor(y1 + (y2 - y1) * t))) return false;
@@ -896,38 +983,28 @@
     }
 
     function findNextStep(sx, sy, tx, ty) {
-      const startX = Math.floor(sx), startY = Math.floor(sy);
-      const goalX = Math.floor(tx), goalY = Math.floor(ty);
+      const startX = Math.floor(sx), startY = Math.floor(sy), goalX = Math.floor(tx), goalY = Math.floor(ty);
       if (startX === goalX && startY === goalY) return { x: tx, y: ty };
-
-      const visited = new Uint8Array(MAP_SIZE * MAP_SIZE);
-      const parent = new Int16Array(MAP_SIZE * MAP_SIZE).fill(-1);
-      const queue = [startY * MAP_SIZE + startX];
-      visited[startY * MAP_SIZE + startX] = 1;
-
+      const visited = new Uint8Array(MAP_SIZE * MAP_SIZE), parent = new Int16Array(MAP_SIZE * MAP_SIZE).fill(-1);
+      const queue = [startY * MAP_SIZE + startX]; visited[startY * MAP_SIZE + startX] = 1;
       const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
       let found = false, head = 0;
       while (head < queue.length) {
-        const curr = queue[head++];
-        const cx = curr % MAP_SIZE, cy = Math.floor(curr / MAP_SIZE);
+        const curr = queue[head++], cx = curr % MAP_SIZE, cy = Math.floor(curr / MAP_SIZE);
         if (cx === goalX && cy === goalY) { found = true; break; }
         for (let d = 0; d < 4; d++) {
           const nx = cx + dirs[d][0], ny = cy + dirs[d][1];
-          if (!isWall(nx, ny)) {
-            const idx = ny * MAP_SIZE + nx;
-            if (!visited[idx]) { visited[idx] = 1; parent[idx] = curr; queue.push(idx); }
-          }
+          if (!isWall(nx, ny)) { const idx = ny * MAP_SIZE + nx; if (!visited[idx]) { visited[idx] = 1; parent[idx] = curr; queue.push(idx); } }
         }
       }
       if (!found) return { x: tx, y: ty };
-      let step = goalY * MAP_SIZE + goalX;
-      const startIdx = startY * MAP_SIZE + startX;
+      let step = goalY * MAP_SIZE + goalX; const startIdx = startY * MAP_SIZE + startX;
       while (parent[step] !== -1 && parent[step] !== startIdx) step = parent[step];
       return { x: (step % MAP_SIZE) + 0.5, y: Math.floor(step / MAP_SIZE) + 0.5 };
     }
 
     // ==========================================
-    // UPDATE & NETWORK SYNC (20Hz)
+    // UPDATE & NETWORK SYNC
     // ==========================================
     let netSyncTimer = 0;
 
@@ -967,10 +1044,10 @@
       }
       batteryFill.style.width = `${player.battery}%`;
 
-      const speed = wantsSprint ? 4.2 : 2.5;
+      const isKiller = myRole === 'killer';
+      const speed = isKiller ? (wantsSprint ? 4.8 : 3.2) : (wantsSprint ? 4.2 : 2.5);
       if (moving) {
-        const len = Math.hypot(moveF, moveR);
-        moveF /= len; moveR /= len;
+        const len = Math.hypot(moveF, moveR); moveF /= len; moveR /= len;
         const cosA = Math.cos(player.angle), sinA = Math.sin(player.angle);
         const dx = (cosA * moveF - sinA * moveR) * speed * dt;
         const dy = (sinA * moveF + cosA * moveR) * speed * dt;
@@ -982,103 +1059,110 @@
         player.bob *= 0.85;
       }
 
-      // Items & Monster Authoritative Logic (Solo or Host)
+      if (isKiller) { monster.x = player.x; monster.y = player.y; monster.chasing = true; }
+
+      let caughtId = null, winner = null;
+
+      // Authoritative Host / Solo Logic
       if (netMode !== 'join') {
-        // Check all players (host + clients) for item pickup
+        // Items pickup (only Survivors)
         items.forEach(it => {
           if (it.collected) return;
-          let picked = Math.hypot(player.x - it.x, player.y - it.y) < 0.75;
-          remotePlayers.forEach(rp => { if (rp.alive && Math.hypot(rp.x - it.x, rp.y - it.y) < 0.75) picked = true; });
+          let picked = (!isKiller && player.alive && Math.hypot(player.x - it.x, player.y - it.y) < 0.75);
+          remotePlayers.forEach(rp => { if (rp.role !== 'killer' && rp.alive && Math.hypot(rp.x - it.x, rp.y - it.y) < 0.75) picked = true; });
           if (picked) {
-            it.collected = true;
-            collectedCount++;
+            it.collected = true; collectedCount++;
             player.battery = Math.min(100, player.battery + 35);
             playPickupSound();
             itemCounterEl.textContent = `[${collectedCount}/8]`;
             if (collectedCount >= 8) {
-              itemCounterEl.classList.add('done'); objLabelEl.textContent = 'EXIT (UTARA)';
-              showToast('Semua 8 barang terkumpul! Lari ke Pintu EXIT di Utara!');
+              itemCounterEl.classList.add('done');
+              if (!isKiller) objLabelEl.textContent = 'EXIT (UTARA)';
+              showToast('Semua 8 barang terkumpul! Pintu EXIT di Utara terbuka!');
             } else {
               showToast(`Dapat ${it.name}! [${collectedCount}/8]`);
             }
           }
         });
 
-        // Target nearest alive player for Monster AI
-        let targetP = { x: player.x, y: player.y, d: Math.hypot(player.x - monster.x, player.y - monster.y) };
-        remotePlayers.forEach(rp => {
-          if (rp.alive) {
-            const d = Math.hypot(rp.x - monster.x, rp.y - monster.y);
-            if (d < targetP.d) targetP = { x: rp.x, y: rp.y, d };
+        // Killer Position (AI or Player-Controlled Killer)
+        if (aiKiller) {
+          let targetP = { x: player.x, y: player.y, d: Math.hypot(player.x - monster.x, player.y - monster.y) };
+          remotePlayers.forEach(rp => { if (rp.alive && rp.role !== 'killer') { const d = Math.hypot(rp.x - monster.x, rp.y - monster.y); if (d < targetP.d) targetP = { x: rp.x, y: rp.y, d }; } });
+          const canSee = hasLineOfSight(monster.x, monster.y, targetP.x, targetP.y);
+          const detectRange = cfg.detectBase + collectedCount * cfg.detectStep;
+          if ((canSee && targetP.d < detectRange) || targetP.d < 4.5) monster.chasing = true;
+          else if (!canSee && targetP.d > detectRange * 0.85) monster.chasing = false;
+
+          monster.pathTimer -= dt;
+          if (monster.pathTimer <= 0) {
+            monster.pathTimer = 0.25;
+            if (monster.chasing) { const next = findNextStep(monster.x, monster.y, targetP.x, targetP.y); monster.targetX = next.x; monster.targetY = next.y; }
+            else if (Math.hypot(monster.targetX - monster.x, monster.targetY - monster.y) < 0.4) {
+              let rx = 1, ry = 1; for (let t = 0; t < 25; t++) { rx = Math.floor(Math.random()*MAP_SIZE); ry = Math.floor(Math.random()*MAP_SIZE); if (!isWall(rx, ry)) break; }
+              const next = findNextStep(monster.x, monster.y, rx + 0.5, ry + 0.5); monster.targetX = next.x; monster.targetY = next.y;
+            } else { const next = findNextStep(monster.x, monster.y, monster.targetX, monster.targetY); monster.targetX = next.x; monster.targetY = next.y; }
+          }
+          const mSpeed = monster.chasing ? (cfg.chaseBase + collectedCount * cfg.chaseStep) : cfg.patrolSpeed;
+          const mx = monster.targetX - monster.x, my = monster.targetY - monster.y, mlen = Math.hypot(mx, my) || 1;
+          monster.x += (mx / mlen) * mSpeed * dt; monster.y += (my / mlen) * mSpeed * dt;
+        } else if (!isKiller) {
+          remotePlayers.forEach(rp => { if (rp.role === 'killer') { monster.x = rp.x; monster.y = rp.y; } });
+        }
+
+        // Check Catching Survivors
+        if (!isKiller && player.alive && Math.hypot(player.x - monster.x, player.y - monster.y) < 0.65) {
+          caughtId = myPeerId;
+        }
+        remotePlayers.forEach((rp, id) => {
+          if (rp.role !== 'killer' && rp.alive && Math.hypot(rp.x - monster.x, rp.y - monster.y) < 0.72) {
+            rp.alive = false;
+            caughtId = id;
+            showToast(`${rp.name} tertangkap oleh Killer!`);
           }
         });
 
-        const canSee = hasLineOfSight(monster.x, monster.y, targetP.x, targetP.y);
-        const detectRange = cfg.detectBase + collectedCount * cfg.detectStep;
-        if ((canSee && targetP.d < detectRange) || targetP.d < 4.5) monster.chasing = true;
-        else if (!canSee && targetP.d > detectRange * 0.85) monster.chasing = false;
-
-        monster.pathTimer -= dt;
-        if (monster.pathTimer <= 0) {
-          monster.pathTimer = 0.25;
-          if (monster.chasing) {
-            const next = findNextStep(monster.x, monster.y, targetP.x, targetP.y);
-            monster.targetX = next.x; monster.targetY = next.y;
-          } else if (Math.hypot(monster.targetX - monster.x, monster.targetY - monster.y) < 0.4) {
-            let rx = 1, ry = 1;
-            for (let tries = 0; tries < 25; tries++) {
-              rx = Math.floor(Math.random() * MAP_SIZE); ry = Math.floor(Math.random() * MAP_SIZE);
-              if (!isWall(rx, ry)) break;
-            }
-            const next = findNextStep(monster.x, monster.y, rx + 0.5, ry + 0.5);
-            monster.targetX = next.x; monster.targetY = next.y;
-          } else {
-            const next = findNextStep(monster.x, monster.y, monster.targetX, monster.targetY);
-            monster.targetX = next.x; monster.targetY = next.y;
-          }
+        // Check Win Conditions
+        if (collectedCount >= 8) {
+          if (!isKiller && player.alive && Math.hypot(player.x - 20.5, player.y - 1.25) < 0.95) winner = 'survivor';
+          remotePlayers.forEach(rp => { if (rp.role !== 'killer' && rp.alive && Math.hypot(rp.x - 20.5, rp.y - 1.25) < 0.95) winner = 'survivor'; });
         }
-
-        const mSpeed = monster.chasing ? (cfg.chaseBase + collectedCount * cfg.chaseStep) : cfg.patrolSpeed;
-        const mx = monster.targetX - monster.x, my = monster.targetY - monster.y;
-        const mlen = Math.hypot(mx, my) || 1;
-        monster.x += (mx / mlen) * mSpeed * dt;
-        monster.y += (my / mlen) * mSpeed * dt;
+        let aliveSurv = (!isKiller && player.alive) ? 1 : 0;
+        remotePlayers.forEach(rp => { if (rp.role !== 'killer' && rp.alive) aliveSurv++; });
+        if (aliveSurv === 0 && (netMode === 'host' || aiKiller)) winner = 'killer';
       }
 
-      // Exit Door at MAP[0][20] -> x: 20.5, y: 1.0
-      if (collectedCount >= 8 && Math.hypot(player.x - 20.5, player.y - 1.25) < 0.95) {
-        endGame(true); return;
-      }
-
-      // Local Danger & Jumpscare
-      const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      const danger = Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5));
+      // Local Danger / Heartbeat / End
+      const distM = isKiller ? 99 : Math.hypot(player.x - monster.x, player.y - monster.y);
+      const danger = isKiller ? 0.35 : Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5));
       dangerFill.style.width = `${Math.round(danger * 100)}%`;
-      dangerOverlay.style.opacity = (danger * 0.85).toFixed(2);
+      dangerOverlay.style.opacity = isKiller ? '0.28' : (danger * 0.85).toFixed(2);
       const bpm = Math.round(72 + danger * 98);
-      bpmReadout.textContent = `♥ ${bpm} BPM • ${monster.chasing ? 'CHASE!' : (danger > 0.2 ? 'NEAR' : 'SAFE')}`;
-      bpmReadout.style.color = monster.chasing ? '#ef4444' : '#fca5a5';
+      bpmReadout.textContent = isKiller ? '👁 KILLER POV • BURU PEMAIN' : `♥ ${bpm} BPM • ${monster.chasing ? 'CHASE!' : (danger > 0.2 ? 'NEAR' : 'SAFE')}`;
+      bpmReadout.style.color = (isKiller || monster.chasing) ? '#ef4444' : '#fca5a5';
 
-      if (danger > 0.15 && now > nextHeartbeat) { playHeartbeat(danger); nextHeartbeat = now + Math.max(290, 950 - danger * 650); }
-      if (distM < 0.58) triggerJumpscare();
+      if (!isKiller && danger > 0.15 && now > nextHeartbeat) { playHeartbeat(danger); nextHeartbeat = now + Math.max(290, 950 - danger * 650); }
+      if (caughtId === myPeerId) triggerJumpscare();
 
-      // Network Sync Broadcast (20Hz)
+      // Network Broadcast (20Hz)
       netSyncTimer -= dt;
       if (netSyncTimer <= 0 && netMode !== 'solo') {
         netSyncTimer = 0.05;
-        const myName = (playerNameInput.value || 'Survivor').slice(0, 12);
+        const myName = getMyName();
         if (netMode === 'host' && clientConns.size > 0) {
-          const allP = [{ id: peer ? peer.id : 'host', x: player.x, y: player.y, angle: player.angle, name: myName, alive: player.alive }];
+          const allP = [{ id: myPeerId, x: player.x, y: player.y, angle: player.angle, name: myName, role: myRole, alive: player.alive }];
           remotePlayers.forEach((rp, id) => allP.push({ id, ...rp }));
           const pkt = {
             type: 'world', mx: monster.x, my: monster.y, mc: monster.chasing,
-            items: items.map(it => it.collected), collectedCount, players: allP, won: gameState === 'won'
+            items: items.map(it => it.collected), collectedCount, players: allP, caughtId, winner
           };
           clientConns.forEach(c => { if (c.open) c.send(pkt); });
         } else if (netMode === 'join' && hostConn && hostConn.open) {
-          hostConn.send({ type: 'state', player: { x: player.x, y: player.y, angle: player.angle, name: myName, alive: player.alive } });
+          hostConn.send({ type: 'state', player: { id: myPeerId, x: player.x, y: player.y, angle: player.angle, name: myName, role: myRole, alive: player.alive } });
         }
       }
+
+      if (winner) endGame(winner);
     }
 
     // ==========================================
@@ -1103,8 +1187,8 @@
       update(dt, now);
 
       const t = now * 0.001;
-      const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      const danger = gameState === 'playing' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5)) : 0;
+      const distM = myRole === 'killer' ? 99 : Math.hypot(player.x - monster.x, player.y - monster.y);
+      const danger = gameState === 'playing' && myRole !== 'killer' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5)) : 0;
       const flicker = (Math.sin(t * 19) > 0.93 && Math.sin(t * 47) > 0.4) ? 0.55 : 1.0;
 
       const dirX = Math.cos(player.angle), dirY = Math.sin(player.angle);
@@ -1114,7 +1198,7 @@
 
       const halfH = Math.floor(RH * 0.5 + player.bob + danger * 2.5 * Math.sin(t * 45));
       const cfgR = DIFFICULTY_PRESETS[currentDiff];
-      const lightReach = (player.flashlight ? cfgR.lightOn : cfgR.lightOff) * flicker;
+      const lightReach = (myRole === 'killer' ? 12.5 : (player.flashlight ? cfgR.lightOn : cfgR.lightOff)) * flicker;
 
       for (let y = 0; y < RH; y++) {
         const isFloor = y > halfH, p = isFloor ? (y - halfH) : (halfH - y);
@@ -1194,11 +1278,12 @@
 
       ctx.putImageData(imgData, 0, 0);
 
-      // Sprites: Items, Remote Mabar Players, and Bacteria Monster
       const sprites = [];
       items.forEach((it, idx) => { if (!it.collected) sprites.push({ type: 'item', ...it, idx }); });
-      remotePlayers.forEach(rp => { if (rp.alive) sprites.push({ type: 'player', ...rp }); });
-      sprites.push({ type: 'monster', x: monster.x, y: monster.y });
+      remotePlayers.forEach(rp => {
+        if (rp.alive && rp.role !== 'killer') sprites.push({ type: 'player', ...rp });
+      });
+      if (myRole !== 'killer') sprites.push({ type: 'monster', x: monster.x, y: monster.y });
       sprites.forEach(s => { s.dist = (player.x - s.x) ** 2 + (player.y - s.y) ** 2; });
       sprites.sort((a, b) => b.dist - a.dist);
 
@@ -1224,7 +1309,6 @@
             }
           }
         } else if (s.type === 'player') {
-          // Roblox-style Survivor Teammate!
           const pH = sprH * 0.8, pW = pH * 0.46;
           const topY = halfH - pH * 0.42;
           const startX = Math.floor(screenX - pW / 2), endX = Math.floor(screenX + pW / 2);
@@ -1233,11 +1317,8 @@
             if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
               visible = true;
               const u = (stripe - startX) / pW;
-              // Green legs
               ctx.fillStyle = '#22c55e'; ctx.fillRect(stripe, topY + pH * 0.62, 1, pH * 0.38);
-              // Blue Roblox torso
               ctx.fillStyle = '#3b82f6'; ctx.fillRect(stripe, topY + pH * 0.25, 1, pH * 0.37);
-              // Yellow Roblox head
               if (u > 0.22 && u < 0.78) { ctx.fillStyle = '#facc15'; ctx.fillRect(stripe, topY, 1, pH * 0.25); }
             }
           }
