@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>THE BACKROOMS — Level 0 (VHS Found Footage)</title>
+  <title>THE BACKROOMS — Level 0 (Found Footage)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -14,42 +14,30 @@
     }
     #gameCanvas {
       display: block; width: 100%; height: 100%;
-      cursor: crosshair;
-      touch-action: none;
+      cursor: crosshair; touch-action: none;
       image-rendering: pixelated;
     }
 
-    /* VHS & Camcorder Overlays */
     #vignette {
       position: fixed; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 48%, rgba(4, 4, 2, 0.85) 100%);
+      background: radial-gradient(ellipse at center, transparent 46%, rgba(4, 4, 2, 0.86) 100%);
     }
     #scanlines {
       position: fixed; inset: 0; pointer-events: none;
       background: repeating-linear-gradient(
-        0deg,
-        rgba(0,0,0,0.18) 0px,
-        rgba(0,0,0,0.18) 1px,
-        transparent 1px,
-        transparent 3px
+        0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px
       );
     }
     #dangerOverlay {
       position: fixed; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at center, transparent 28%, rgba(180, 10, 15, 0.75) 100%);
+      background: radial-gradient(circle at center, transparent 28%, rgba(180, 10, 15, 0.78) 100%);
       opacity: 0;
     }
     #jumpscareCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; display: none; z-index: 15;
     }
-    #vhsHUD {
-      position: fixed; inset: 0; pointer-events: none;
-      padding: 14px 18px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      text-shadow: 1px 1px 2px #000, 0 0 6px rgba(0,0,0,0.95);
-    }
-    /* Viewfinder Corner Brackets */
+
     .vf-corner {
       position: fixed; width: 22px; height: 22px; pointer-events: none;
       border-color: rgba(255, 255, 255, 0.35); border-style: solid;
@@ -59,32 +47,30 @@
     .vf-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
     .vf-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
+    #vhsHUD {
+      position: fixed; inset: 0; pointer-events: none;
+      padding: 14px 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-shadow: 1px 1px 2px #000, 0 0 6px rgba(0,0,0,0.95);
+    }
     .top-bar {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
       flex-wrap: wrap;
     }
-    .vhs-rec {
-      display: flex; flex-direction: column; gap: 2px;
-    }
-    .rec-row {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 14px; font-weight: 700; letter-spacing: 0.1em;
-    }
+    .vhs-rec { display: flex; flex-direction: column; gap: 2px; }
+    .rec-row { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; }
     .rec-dot {
       width: 10px; height: 10px; border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
+      background: #ef4444; box-shadow: 0 0 8px #ef4444;
       animation: blink 1s infinite;
     }
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
     .vhs-sub { font-size: 11px; color: rgba(254, 240, 138, 0.85); letter-spacing: 0.06em; }
 
-    /* Minimalist Diegetic Camcorder Objective Readout */
     .obj-box {
       background: transparent;
       border-left: 2px solid rgba(254, 240, 138, 0.65);
       padding: 2px 10px;
-      font-family: 'Courier New', Courier, monospace;
     }
     .obj-title { font-size: 10px; color: rgba(255,255,255,0.65); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
     .obj-row { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-top: 1px; color: #fef08a; }
@@ -98,8 +84,7 @@
       color: rgba(255, 255, 255, 0.88);
       padding: 5px 9px; border-radius: 4px;
       font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
-      cursor: pointer;
-      font-family: 'Courier New', Courier, monospace;
+      cursor: pointer; font-family: 'Courier New', Courier, monospace;
       backdrop-filter: blur(2px);
     }
     .hud-btn:active { background: rgba(255, 255, 255, 0.2); }
@@ -108,27 +93,18 @@
       display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
       flex-wrap: wrap;
     }
-    .bars-box {
-      background: transparent;
-      padding: 2px 0; min-width: 175px;
-      font-family: 'Courier New', Courier, monospace;
-    }
+    .bars-box { background: transparent; padding: 2px 0; min-width: 180px; }
+    .bpm-readout { font-size: 11px; color: #fca5a5; letter-spacing: 0.06em; margin-bottom: 4px; }
     .bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: rgba(255,255,255,0.82); }
     .bar-row:last-child { margin-bottom: 0; }
     .bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.14); border-radius: 2px; overflow: hidden; }
     .bar-fill { height: 100%; width: 100%; }
-    #staminaFill { background: rgba(255, 255, 255, 0.82); }
+    #staminaFill { background: rgba(255, 255, 255, 0.85); }
+    #batteryFill { background: #fde047; }
     #dangerFill { background: #ef4444; width: 0%; }
-    .bpm-readout { font-size: 11px; color: #fca5a5; letter-spacing: 0.06em; margin-bottom: 4px; }
 
-    .vhs-time {
-      font-size: 12px; color: rgba(255,255,255,0.85); letter-spacing: 0.08em;
-      text-align: right;
-    }
-    .controls-hint {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 10px; color: rgba(255,255,255,0.58); margin-top: 3px;
-    }
+    .vhs-time { font-size: 12px; color: rgba(255,255,255,0.85); letter-spacing: 0.08em; text-align: right; }
+    .controls-hint { font-size: 10px; color: rgba(255,255,255,0.58); margin-top: 3px; }
     kbd {
       background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
       border-radius: 3px; padding: 0px 4px; font-size: 10px;
@@ -138,18 +114,14 @@
       position: fixed; left: 50%; top: 50%; width: 14px; height: 14px;
       transform: translate(-50%, -50%); pointer-events: none;
     }
-    #crosshair::before, #crosshair::after {
-      content: ''; position: absolute; background: rgba(255,255,255,0.45);
-    }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.45); }
     #crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
     #crosshair::after { top: 6px; left: 0; width: 14px; height: 2px; }
 
     #toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 10, 8, 0.78);
-      border: 1px solid rgba(254, 240, 138, 0.55);
+      background: rgba(10, 10, 8, 0.82); border: 1px solid rgba(254, 240, 138, 0.55);
       padding: 6px 12px; border-radius: 4px;
-      font-family: 'Courier New', Courier, monospace;
       font-size: 12px; font-weight: 700; color: #fef08a;
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
       text-align: center; max-width: 90%;
@@ -163,7 +135,7 @@
     }
     .screen-overlay.hidden { display: none; }
     .modal-card {
-      max-width: 420px; width: 100%;
+      max-width: 430px; width: 100%;
       background: rgba(18, 17, 12, 0.96);
       border: 2px solid rgba(253, 224, 71, 0.4);
       border-radius: 12px; padding: 20px; text-align: center;
@@ -179,17 +151,14 @@
     .modal-card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px; }
     .rules-list {
       text-align: left; background: rgba(0,0,0,0.45);
-      border-radius: 8px; padding: 10px 12px; margin-bottom: 16px;
-      font-size: 12px; color: #e2e8f0; line-height: 1.65;
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+      font-size: 12px; color: #e2e8f0; line-height: 1.6;
     }
-    .diff-group {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
-    }
+    .diff-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .diff-btn {
       padding: 8px 6px; border-radius: 7px; font-size: 12px; font-weight: 800;
       cursor: pointer; border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06); color: #cbd5e1;
-      transition: all 0.15s ease;
     }
     .diff-btn.active[data-diff="easy"] { background: rgba(22, 163, 74, 0.3); border-color: #4ade80; color: #4ade80; }
     .diff-btn.active[data-diff="normal"] { background: rgba(202, 138, 4, 0.3); border-color: #fde047; color: #fde047; }
@@ -201,7 +170,7 @@
     }
     .primary-btn:active { transform: scale(0.98); }
 
-    /* Ghosted Translucent Mobile POV Controls */
+    /* Mobile Touch POV */
     #mobileControls { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     @media (pointer: coarse), (max-width: 768px) {
       #mobileControls { display: block; }
@@ -210,26 +179,21 @@
     #joyBase {
       position: fixed; left: 22px; bottom: 72px;
       width: 96px; height: 96px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(255, 255, 255, 0.22);
       pointer-events: auto; touch-action: none;
     }
     #joyKnob {
       position: absolute; left: 50%; top: 50%;
       width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.32); border: 1px solid rgba(255, 255, 255, 0.55);
       transform: translate(-50%, -50%);
     }
     #sprintTouchBtn {
       position: fixed; right: 24px; bottom: 84px;
       width: 64px; height: 64px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      color: rgba(255, 255, 255, 0.78);
-      font-weight: 700; font-size: 10px; letter-spacing: 0.08em;
-      pointer-events: auto; touch-action: none;
-      font-family: 'Courier New', Courier, monospace;
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.78); font-weight: 700; font-size: 10px; letter-spacing: 0.08em;
+      pointer-events: auto; touch-action: none; font-family: 'Courier New', Courier, monospace;
     }
     #sprintTouchBtn:active { background: rgba(255, 255, 255, 0.22); }
   </style>
@@ -271,13 +235,17 @@
 
     <div class="bottom-bar">
       <div class="bars-box">
-        <div id="bpmReadout" class="bpm-readout">♥ 72 BPM</div>
+        <div id="bpmReadout" class="bpm-readout">♥ 72 BPM • SAFE</div>
         <div class="bar-row">
-          <span style="width:42px">STM</span>
+          <span style="width:36px">STM</span>
           <div class="bar-track"><div id="staminaFill" class="bar-fill"></div></div>
         </div>
         <div class="bar-row">
-          <span style="width:42px; color:#fca5a5">SIG</span>
+          <span style="width:36px; color:#fde047">BAT</span>
+          <div class="bar-track"><div id="batteryFill" class="bar-fill"></div></div>
+        </div>
+        <div class="bar-row">
+          <span style="width:36px; color:#fca5a5">SIG</span>
           <div class="bar-track"><div id="dangerFill" class="bar-fill"></div></div>
         </div>
       </div>
@@ -302,11 +270,11 @@
     <div class="modal-card">
       <span class="badge-rblx">FOUND FOOTAGE • ROBLOX HORROR</span>
       <h1>THE BACKROOMS: LEVEL 0</h1>
-      <p>Kamu terjatuh (no-clip) ke dalam Level 0: ruangan tak berujung dengan wallpaper kuning lembap, karpet basah, dan lampu neon yang berdengung.</p>
+      <p>Kamu terlempar ke labirin Level 0 dengan aula berpilar, koridor berjamur, coretan peringatan, dan zona lampu merah.</p>
       <div class="rules-list">
-        <div>📦 <strong>Kumpulkan 6 barang</strong> (Almond Water, Kaset VHS, Kunci, dll) di ruangan ber-pilar &amp; lorong.</div>
-        <div>👁️ <strong>Hindari Entitas "Howler"</strong> — kamera akan glitch &amp; detak jantung mengeras saat ia dekat!</div>
-        <div>🚪 <strong>Temukan Pintu EXIT Hijau</strong> setelah semua barang terkumpul.</div>
+        <div>📦 <strong>Kumpulkan 6 barang</strong> (Almond Water, Kaset VHS, Kunci, dll) — tiap barang mengisi ulang baterai sentermu!</div>
+        <div>👁️ <strong>Sembunyi di balik pilar/tembok</strong> untuk memutus pandangan Entitas <em>Bacteria</em>.</div>
+        <div>🚪 <strong>Menuju Pintu EXIT Hijau</strong> di sisi Utara setelah semua barang terkumpul.</div>
       </div>
       <div class="diff-group">
         <button class="diff-btn" data-diff="easy">EASY</button>
@@ -337,7 +305,6 @@
     const imgData = ctx.createImageData(RW, RH);
     const buf32 = new Uint32Array(imgData.data.buffer);
 
-    // UI Elements
     const startScreen = document.getElementById('startScreen');
     const endScreen = document.getElementById('endScreen');
     const endBadge = document.getElementById('endBadge');
@@ -348,6 +315,7 @@
     const itemCounterEl = document.getElementById('itemCounter');
     const objLabelEl = document.getElementById('objLabel');
     const staminaFill = document.getElementById('staminaFill');
+    const batteryFill = document.getElementById('batteryFill');
     const dangerFill = document.getElementById('dangerFill');
     const dangerOverlay = document.getElementById('dangerOverlay');
     const toastEl = document.getElementById('toast');
@@ -355,6 +323,7 @@
     const muteBtn = document.getElementById('muteBtn');
     const vhsClock = document.getElementById('vhsClock');
     const bpmReadout = document.getElementById('bpmReadout');
+    const modeTagEl = document.getElementById('modeTag');
 
     // ==========================================
     // PIXEL TEXTURES (64x64 RGBA Uint32)
@@ -362,96 +331,107 @@
     function packABGR(r, g, b) {
       return (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
     }
-
-    const TEX_SIZE = 64;
-    const wallTex = new Uint32Array(TEX_SIZE * TEX_SIZE);
-    const exitTex = new Uint32Array(TEX_SIZE * TEX_SIZE);
-    const floorTex = new Uint32Array(TEX_SIZE * TEX_SIZE);
-    const ceilTex = new Uint32Array(TEX_SIZE * TEX_SIZE);
-    const ceilLightTex = new Uint32Array(TEX_SIZE * TEX_SIZE);
-
     function hash2(x, y) {
       let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return n - Math.floor(n);
     }
 
-    // Build Level 0 Wallpaper, Damp Carpet, Acoustic Ceiling & Fluorescent Light Panel
+    const wallTex = new Uint32Array(4096);     // 1: Classic Level 0 Yellow Wallpaper
+    const exitTex = new Uint32Array(4096);     // 2: EXIT Door
+    const graffitiTex = new Uint32Array(4096); // 3: Warning Graffiti Wall ("RUN" / arrow)
+    const moldTex = new Uint32Array(4096);     // 4: Damp Moldy Wall
+    const redWallTex = new Uint32Array(4096);  // 5: Red Emergency Corridor Wall
+    const floorTex = new Uint32Array(4096);
+    const ceilTex = new Uint32Array(4096);
+    const ceilLightTex = new Uint32Array(4096);
+
     for (let y = 0; y < 64; y++) {
       for (let x = 0; x < 64; x++) {
         const idx = y * 64 + x;
         const n = (hash2(x, y) - 0.5) * 14;
 
-        // 1. Level 0 Yellow Wallpaper (vertical stripes + classic arrow/diamond motif + dark baseboard)
+        // 1. Classic Level 0 Wallpaper
         let wr = 205 + n, wg = 186 + n, wb = 96 + n * 0.5;
         if (x % 8 === 0 || x % 8 === 1) { wr -= 18; wg -= 18; wb -= 10; }
-        if ((x % 16 === 4 || x % 16 === 5) && (y % 16 >= 4 && y % 16 <= 9)) {
-          wr -= 24; wg -= 24; wb -= 14;
-        }
-        // Damp stain near bottom + dark wooden baseboard
+        if ((x % 16 === 4 || x % 16 === 5) && (y % 16 >= 4 && y % 16 <= 9)) { wr -= 24; wg -= 24; wb -= 14; }
         if (y >= 58) { wr = 78 + n * 0.5; wg = 68 + n * 0.4; wb = 36; }
-        else if (y >= 50) {
-          const damp = (y - 50) / 8;
-          wr -= damp * 45; wg -= damp * 42; wb -= damp * 22;
-        }
+        else if (y >= 50) { const d = (y - 50) / 8; wr -= d * 45; wg -= d * 42; wb -= d * 22; }
         wallTex[idx] = packABGR(wr, wg, wb);
 
-        // 2. Exit Door Texture
+        // 2. Exit Door
         let er = 44 + n * 0.4, eg = 52 + n * 0.4, eb = 62 + n * 0.4;
-        if (x >= 10 && x <= 53 && y >= 6) { er = 26; eg = 32; eb = 38; }
-        if (x >= 18 && x <= 45 && y >= 12 && y <= 22) { er = 34; eg = 215; eb = 98; } // Glowing green EXIT sign
-        if (x >= 46 && x <= 49 && y >= 34 && y <= 40) { er = 210; eg = 215; eb = 220; } // Handle
+        if (x >= 10 && x <= 53 && y >= 6) { er = 24; eg = 30; eb = 36; }
+        if (x >= 18 && x <= 45 && y >= 12 && y <= 22) { er = 34; eg = 220; eb = 98; }
+        if (x >= 46 && x <= 49 && y >= 34 && y <= 40) { er = 210; eg = 215; eb = 220; }
         exitTex[idx] = packABGR(er, eg, eb);
 
-        // 3. Damp Carpet Floor
-        const cn = (hash2(x * 1.3, y * 1.3) - 0.5) * 24;
-        const fr = Math.max(40, Math.min(200, 146 + cn));
-        const fg = Math.max(40, Math.min(190, 130 + cn));
-        const fb = Math.max(20, Math.min(120, 68 + cn * 0.6));
-        floorTex[idx] = packABGR(fr, fg, fb);
+        // 3. Graffiti Warning Wall (black scrawled arrow & scratch marks)
+        let gr = wr, gg = wg, gb = wb;
+        const isArrowShaft = (y >= 28 && y <= 31 && x >= 14 && x <= 46);
+        const isArrowHead = (x >= 36 && x <= 48 && Math.abs(y - 29.5) <= (48 - x));
+        const isScratch = (x >= 18 && x <= 20 && y >= 14 && y <= 24) || (x >= 24 && x <= 26 && y >= 12 && y <= 23) || (x >= 30 && x <= 32 && y >= 15 && y <= 25);
+        if (isArrowShaft || isArrowHead || isScratch) { gr = 22; gg = 14; gb = 14; }
+        graffitiTex[idx] = packABGR(gr, gg, gb);
 
-        // 4. Acoustic Ceiling Tiles (grid lines at 0, 32)
-        const isGrid = (x % 32 === 0 || y % 32 === 0);
-        let cr = isGrid ? 115 : 168 + n * 0.6;
-        let cg = isGrid ? 108 : 158 + n * 0.6;
-        let cb = isGrid ? 78 : 112 + n * 0.4;
-        ceilTex[idx] = packABGR(cr, cg, cb);
-
-        // 5. Ceiling Tile with Bright Fluorescent Light Panel in center
-        const isLight = (x >= 12 && x <= 51 && y >= 18 && y <= 45);
-        if (isLight) {
-          ceilLightTex[idx] = packABGR(255, 252, 232);
-        } else {
-          ceilLightTex[idx] = ceilTex[idx];
+        // 4. Moldy Water-Damaged Wall
+        let mr = wr * 0.78, mg = wg * 0.78, mb = wb * 0.7;
+        if (hash2(Math.floor(x / 4), Math.floor(y / 4)) > 0.62 || y > 40) {
+          mr *= 0.58; mg *= 0.62; mb *= 0.5;
         }
+        moldTex[idx] = packABGR(mr, mg, mb);
+
+        // 5. Red Emergency Light Wall
+        redWallTex[idx] = packABGR(Math.min(255, wr * 1.15), wg * 0.38, wb * 0.35);
+
+        // Floor (Damp Carpet)
+        const cn = (hash2(x * 1.3, y * 1.3) - 0.5) * 24;
+        floorTex[idx] = packABGR(
+          Math.max(40, Math.min(200, 146 + cn)),
+          Math.max(40, Math.min(190, 130 + cn)),
+          Math.max(20, Math.min(120, 68 + cn * 0.6))
+        );
+
+        // Ceiling
+        const isGrid = (x % 32 === 0 || y % 32 === 0);
+        ceilTex[idx] = packABGR(isGrid ? 115 : 168 + n * 0.6, isGrid ? 108 : 158 + n * 0.6, isGrid ? 78 : 112 + n * 0.4);
+        ceilLightTex[idx] = (x >= 12 && x <= 51 && y >= 18 && y <= 45) ? packABGR(255, 252, 232) : ceilTex[idx];
       }
     }
 
     // ==========================================
-    // BACKROOMS LEVEL 0 MAP (20x20: open pillar rooms + winding halls)
-    // 1 = wallpaper wall, 2 = EXIT door, 0 = walkable
+    // 28x28 MULTI-ZONE BACKROOMS LEVEL 0 MAP
+    // 1=Wallpaper, 2=EXIT, 3=Graffiti, 4=Mold, 5=Red Zone
     // ==========================================
-    const MAP_SIZE = 20;
+    const MAP_SIZE = 28;
     const MAP = [
-      [1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1],
-      [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
-      [1,0,1,0,1,0,1,1,1,0,1,1,1,0,1,0,0,0,0,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0,1,1,0,1],
-      [1,1,1,0,1,1,1,0,1,0,1,0,1,0,0,0,0,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,1],
-      [1,0,1,1,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,1],
-      [1,0,1,0,1,1,0,0,1,0,1,0,0,0,0,0,1,0,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1],
-      [1,1,1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1],
-      [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1],
-      [1,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1],
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,5,5,5,5,5,1],
+      [1,0,1,0,1,0,1,0,1,1,1,0,3,0,3,0,1,1,1,0,1,5,0,0,0,0,5,1],
+      [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,5,5,0,5,1],
+      [1,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1,1,0,1,0,1,5,0,0,5,0,5,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,5,5,0,0,0,5,1],
+      [1,1,1,0,1,1,1,0,1,1,0,1,0,1,0,1,0,1,1,0,1,5,0,0,5,0,5,1],
+      [1,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,5,1],
+      [1,4,4,0,4,4,0,1,0,1,0,1,0,0,0,1,0,1,0,1,1,5,5,5,0,0,5,1],
+      [1,4,0,0,0,4,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,5,5,1],
+      [1,4,0,4,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,0,0,1,0,1,0,0,0,1],
+      [1,4,0,4,4,4,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,1],
+      [1,4,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
+      [1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1,0,1,0,1,1,1,0,1],
+      [1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1],
+      [1,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,0,1,1,0,1],
+      [1,0,1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
+      [1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+      [1,0,1,1,1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
+      [1,1,1,0,1,1,1,0,1,0,1,1,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
+      [1,0,1,0,1,0,1,1,1,0,1,0,3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0,1,1,1,1,0,1],
+      [1,0,0,0,1,1,1,0,1,0,1,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,1],
+      [1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     ];
 
     function isWall(gx, gy) {
@@ -460,30 +440,41 @@
     }
 
     // ==========================================
-    // WEB AUDIO (60Hz FLUORESCENT HUM + HORROR)
+    // DIFFICULTY PRESETS
     // ==========================================
-    let audioCtx = null;
-    let isMuted = false;
-    let buzzGain = null;
-    let nextHeartbeat = 0;
-    let nextStep = 0;
+    const DIFFICULTY_PRESETS = {
+      easy: { label: 'EASY', patrolSpeed: 1.1, chaseBase: 1.55, chaseStep: 0.11, detectBase: 7.5, detectStep: 0.6, staminaDrain: 18, staminaRegen: 25, batDrain: 1.1, lightOn: 11.5, lightOff: 6.0 },
+      normal: { label: 'NORMAL', patrolSpeed: 1.35, chaseBase: 1.95, chaseStep: 0.16, detectBase: 10.5, detectStep: 0.9, staminaDrain: 26, staminaRegen: 16, batDrain: 1.8, lightOn: 9.8, lightOff: 4.8 },
+      hard: { label: 'HARD', patrolSpeed: 1.6, chaseBase: 2.3, chaseStep: 0.21, detectBase: 13.5, detectStep: 1.1, staminaDrain: 34, staminaRegen: 12, batDrain: 2.7, lightOn: 7.8, lightOff: 3.6 }
+    };
+    let currentDiff = 'normal';
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDiff = btn.dataset.diff;
+        modeTagEl.textContent = DIFFICULTY_PRESETS[currentDiff].label;
+      });
+    });
+
+    // ==========================================
+    // WEB AUDIO (60Hz HUM + HEARTBEAT + BACTERIA SCREECH)
+    // ==========================================
+    let audioCtx = null, isMuted = false, buzzGain = null;
+    let nextHeartbeat = 0, nextStep = 0;
 
     function initAudio() {
-      if (audioCtx) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return;
-      }
+      if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       audioCtx = new AC();
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
+      const osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       buzzGain = audioCtx.createGain();
       osc1.type = 'sawtooth'; osc1.frequency.value = 60;
       osc2.type = 'sine'; osc2.frequency.value = 120.5;
       filter.type = 'lowpass'; filter.frequency.value = 210;
-      buzzGain.gain.value = isMuted ? 0 : 0.06;
+      buzzGain.gain.value = isMuted ? 0 : 0.055;
       osc1.connect(filter); osc2.connect(filter);
       filter.connect(buzzGain); buzzGain.connect(audioCtx.destination);
       osc1.start(); osc2.start();
@@ -492,13 +483,10 @@
     function playTone(freq, dur, type = 'sine', vol = 0.2, slideTo = null) {
       if (!audioCtx || isMuted) return;
       const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(g); g.connect(audioCtx.destination);
       osc.start(t); osc.stop(t + dur);
     }
@@ -516,141 +504,77 @@
     function playJumpscare() {
       if (!audioCtx || isMuted) return;
       const t = audioCtx.currentTime;
-      // 1. VHS Microphone Clipping Static Burst
       const bufSize = Math.floor(audioCtx.sampleRate * 0.95);
       const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
       const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        data[i] = (Math.random() * 2 - 1);
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = noiseBuf;
-      const noiseFilter = audioCtx.createBiquadFilter();
-      noiseFilter.type = 'bandpass';
-      noiseFilter.frequency.setValueAtTime(1100, t);
-      const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.55, t);
-      noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.95);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuf;
+      const noiseFilter = audioCtx.createBiquadFilter(); noiseFilter.type = 'bandpass'; noiseFilter.frequency.setValueAtTime(1100, t);
+      const noiseGain = audioCtx.createGain(); noiseGain.gain.setValueAtTime(0.55, t); noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.95);
       noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
       noise.start(t);
 
-      // 2. Dissonant Backrooms Howler / Bacteria Screech
       [155, 233, 415, 680].forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
         osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-        osc.frequency.setValueAtTime(f, t);
-        osc.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.85);
-        g.gain.setValueAtTime(0.24, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+        osc.frequency.setValueAtTime(f, t); osc.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.85);
+        g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start(t); osc.stop(t + 0.9);
       });
     }
     function playWinSound() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        setTimeout(() => playTone(f, 0.35, 'triangle', 0.2), i * 110);
-      });
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.35, 'triangle', 0.2), i * 110));
     }
 
     muteBtn.addEventListener('click', () => {
       isMuted = !isMuted;
       muteBtn.textContent = isMuted ? '🔇 OFF' : '🔊 ON';
-      if (buzzGain) buzzGain.gain.value = isMuted ? 0 : 0.06;
+      if (buzzGain) buzzGain.gain.value = isMuted ? 0 : 0.055;
     });
 
     // ==========================================
     // GAME STATE
     // ==========================================
-    const DIFFICULTY_PRESETS = {
-      easy: {
-        label: 'EASY',
-        patrolSpeed: 1.05,
-        chaseBase: 1.5,
-        chaseStep: 0.11,
-        detectBase: 7.0,
-        detectStep: 0.6,
-        staminaDrain: 20,
-        staminaRegen: 24,
-        lightOn: 11.2,
-        lightOff: 5.8
-      },
-      normal: {
-        label: 'NORMAL',
-        patrolSpeed: 1.25,
-        chaseBase: 1.85,
-        chaseStep: 0.16,
-        detectBase: 9.5,
-        detectStep: 0.9,
-        staminaDrain: 28,
-        staminaRegen: 16,
-        lightOn: 9.5,
-        lightOff: 4.8
-      },
-      hard: {
-        label: 'HARD',
-        patrolSpeed: 1.48,
-        chaseBase: 2.18,
-        chaseStep: 0.21,
-        detectBase: 12.5,
-        detectStep: 1.15,
-        staminaDrain: 34,
-        staminaRegen: 13,
-        lightOn: 7.6,
-        lightOff: 3.6
-      }
-    };
-    let currentDiff = 'normal';
-    const modeTagEl = document.getElementById('modeTag');
-    document.querySelectorAll('.diff-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentDiff = btn.dataset.diff;
-        modeTagEl.textContent = DIFFICULTY_PRESETS[currentDiff].label;
-      });
-    });
-
-    let gameState = 'menu';
-    let startTimestamp = 0;
-    let player = { x: 7.5, y: 18.5, angle: -Math.PI / 2, stamina: 100, flashlight: true, bob: 0 };
-    let items = [];
-    let collectedCount = 0;
-    let monster = { x: 17.5, y: 1.5, pathTimer: 0, targetX: 17.5, targetY: 1.5, chasing: false };
+    let gameState = 'menu', startTimestamp = 0;
+    let player = { x: 13.5, y: 25.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0 };
+    let items = [], collectedCount = 0;
+    let monster = { x: 13.5, y: 3.5, pathTimer: 0, targetX: 13.5, targetY: 3.5, chasing: false };
 
     const itemSpots = [
-      { x: 1.5, y: 1.5, name: 'Almond Water', col: '#38bdf8' },
-      { x: 18.5, y: 1.5, name: 'Kunci Level 0', col: '#facc15' },
-      { x: 1.5, y: 10.5, name: 'Kaset VHS', col: '#c084fc' },
-      { x: 18.5, y: 10.5, name: 'Baterai Senter', col: '#4ade80' },
-      { x: 1.5, y: 18.5, name: 'Walkie-Talkie', col: '#fb923c' },
-      { x: 18.5, y: 18.5, name: 'Kartu EXIT', col: '#f43f5e' },
+      { x: 1.5, y: 1.5, name: 'Almond Water', col: '#38bdf8', kind: 'bottle' },
+      { x: 25.5, y: 2.5, name: 'Kartu Zona Merah', col: '#f43f5e', kind: 'card' },
+      { x: 2.5, y: 12.5, name: 'Kaset VHS Rusak', col: '#c084fc', kind: 'tape' },
+      { x: 26.5, y: 14.5, name: 'Baterai Senter', col: '#4ade80', kind: 'battery' },
+      { x: 1.5, y: 25.5, name: 'Kunci Master', col: '#facc15', kind: 'key' },
+      { x: 25.5, y: 25.5, name: 'Walkie-Talkie', col: '#fb923c', kind: 'radio' },
     ];
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.style.opacity = '1';
       clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2400);
+      toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
     }
 
     function resetGame() {
       startTimestamp = performance.now();
-      player = { x: 7.5, y: 18.5, angle: -Math.PI / 2, stamina: 100, flashlight: true, bob: 0 };
-      flashlightBtn.textContent = '🔦 Senter: ON';
+      player = { x: 13.5, y: 25.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0 };
+      flashlightBtn.textContent = '🔦 ON';
       collectedCount = 0;
       items = itemSpots.map(s => ({ ...s, collected: false }));
-      monster = { x: 17.5, y: 1.5, pathTimer: 0, targetX: 17.5, targetY: 1.5, chasing: false };
-      itemCounterEl.textContent = '0 / 6';
+      monster = { x: 13.5, y: 3.5, pathTimer: 0, targetX: 13.5, targetY: 3.5, chasing: false };
+      itemCounterEl.textContent = '[0/6]';
       itemCounterEl.classList.remove('done');
-      objLabelEl.textContent = 'Kumpulkan Barang';
+      objLabelEl.textContent = 'BARANG';
       dangerOverlay.style.opacity = '0';
       dangerFill.style.width = '0%';
       staminaFill.style.width = '100%';
+      batteryFill.style.width = '100%';
     }
 
     // ==========================================
-    // INPUT HANDLING
+    // INPUT
     // ==========================================
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -660,6 +584,7 @@
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
     function toggleFlashlight() {
+      if (!player.flashlight && player.battery <= 1) { showToast('Baterai habis! Cari barang untuk isi ulang.'); return; }
       player.flashlight = !player.flashlight;
       flashlightBtn.textContent = player.flashlight ? '🔦 ON' : '🔦 OFF';
       playTone(800, 0.05, 'square', 0.08);
@@ -677,34 +602,22 @@
     window.addEventListener('mouseup', () => { isDragging = false; });
     window.addEventListener('mousemove', e => {
       if (gameState !== 'playing') return;
-      if (document.pointerLockElement === canvas) {
-        player.angle += e.movementX * 0.0028;
-      } else if (isDragging) {
-        player.angle += (e.clientX - lastMouseX) * 0.0055;
-        lastMouseX = e.clientX;
-      }
+      if (document.pointerLockElement === canvas) player.angle += e.movementX * 0.0028;
+      else if (isDragging) { player.angle += (e.clientX - lastMouseX) * 0.0055; lastMouseX = e.clientX; }
     });
 
-    // Mobile Touch
     let joyVec = { x: 0, y: 0 }, touchSprint = false;
-    const joyBase = document.getElementById('joyBase');
-    const joyKnob = document.getElementById('joyKnob');
+    const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
     const sprintTouchBtn = document.getElementById('sprintTouchBtn');
 
     joyBase.addEventListener('touchstart', handleJoy, { passive: false });
     joyBase.addEventListener('touchmove', handleJoy, { passive: false });
-    joyBase.addEventListener('touchend', () => {
-      joyVec = { x: 0, y: 0 };
-      joyKnob.style.transform = 'translate(-50%, -50%)';
-    });
+    joyBase.addEventListener('touchend', () => { joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(-50%, -50%)'; });
     function handleJoy(e) {
       e.preventDefault();
-      const rect = joyBase.getBoundingClientRect();
-      const t = e.touches[0];
-      let dx = t.clientX - (rect.left + rect.width / 2);
-      let dy = t.clientY - (rect.top + rect.height / 2);
-      const maxR = rect.width / 2 - 14;
-      const dist = Math.hypot(dx, dy);
+      const rect = joyBase.getBoundingClientRect(), t = e.touches[0];
+      let dx = t.clientX - (rect.left + rect.width / 2), dy = t.clientY - (rect.top + rect.height / 2);
+      const maxR = rect.width / 2 - 14, dist = Math.hypot(dx, dy);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
       joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       joyVec.x = dx / maxR; joyVec.y = dy / maxR;
@@ -716,39 +629,28 @@
     canvas.addEventListener('touchstart', e => {
       if (gameState !== 'playing') return;
       for (const t of e.changedTouches) {
-        if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) {
-          lookTouchId = t.identifier; lastTouchX = t.clientX;
-        }
+        if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) { lookTouchId = t.identifier; lastTouchX = t.clientX; }
       }
     });
     canvas.addEventListener('touchmove', e => {
       if (gameState !== 'playing') return;
       for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          player.angle += (t.clientX - lastTouchX) * 0.0065;
-          lastTouchX = t.clientX;
-        }
+        if (t.identifier === lookTouchId) { player.angle += (t.clientX - lastTouchX) * 0.0065; lastTouchX = t.clientX; }
       }
     });
-    canvas.addEventListener('touchend', e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) lookTouchId = null;
-      }
-    });
+    canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
     startBtn.addEventListener('click', () => {
       initAudio(); resetGame(); gameState = 'playing';
       startScreen.classList.add('hidden');
-      showToast('Kumpulkan 6 barang & hindari Entitas!');
+      showToast('Kumpulkan 6 barang & bersembunyi dari Entitas!');
     });
     restartBtn.addEventListener('click', () => {
       initAudio(); resetGame(); gameState = 'playing';
       endScreen.classList.add('hidden');
     });
 
-    const jCanvas = document.getElementById('jumpscareCanvas');
-    const jCtx = jCanvas.getContext('2d');
-
+    const jCanvas = document.getElementById('jumpscareCanvas'), jCtx = jCanvas.getContext('2d');
     function triggerJumpscare() {
       gameState = 'jumpscare';
       if (document.pointerLockElement) document.exitPointerLock();
@@ -759,89 +661,46 @@
       const jStart = performance.now();
 
       function drawJumpscareFrame(now) {
-        const elapsed = now - jStart;
-        const p = Math.min(1, elapsed / 950);
+        const elapsed = now - jStart, p = Math.min(1, elapsed / 950);
         const w = jCanvas.width, h = jCanvas.height;
-
-        // Strobe background (dark yellow-black / blood red / white flash)
         const flash = Math.floor(elapsed / 45) % 3;
         jCtx.fillStyle = flash === 0 ? '#090704' : (flash === 1 ? '#2a0508' : '#3a3214');
         jCtx.fillRect(0, 0, w, h);
 
-        // Violent camera shake + lunge zoom
-        const zoom = 0.65 + p * 1.15;
-        const jx = (Math.random() - 0.5) * 34;
-        const jy = (Math.random() - 0.5) * 28;
-
+        const zoom = 0.65 + p * 1.15, jx = (Math.random() - 0.5) * 34, jy = (Math.random() - 0.5) * 28;
         jCtx.save();
         jCtx.translate(w / 2 + jx, h / 2 + jy);
         jCtx.scale(zoom, zoom);
 
-        // Backrooms Bacteria / Howler tangled wire-like body & shoulders
-        jCtx.strokeStyle = '#050406';
-        jCtx.fillStyle = '#050406';
-        jCtx.lineWidth = 14;
+        jCtx.strokeStyle = '#050406'; jCtx.fillStyle = '#050406'; jCtx.lineWidth = 14;
         for (let i = -3; i <= 3; i++) {
-          jCtx.beginPath();
-          jCtx.moveTo(i * 22, 190);
-          jCtx.quadraticCurveTo(i * 35 + (Math.random()-0.5)*14, 70, i * 10, -10);
-          jCtx.stroke();
+          jCtx.beginPath(); jCtx.moveTo(i * 22, 190);
+          jCtx.quadraticCurveTo(i * 35 + (Math.random()-0.5)*14, 70, i * 10, -10); jCtx.stroke();
         }
+        jCtx.beginPath(); jCtx.ellipse(0, -35, 58, 78, (Math.random() - 0.5) * 0.12, 0, Math.PI * 2); jCtx.fill();
 
-        // Distorted Elongated Head
-        jCtx.beginPath();
-        jCtx.ellipse(0, -35, 58, 78, (Math.random() - 0.5) * 0.12, 0, Math.PI * 2);
-        jCtx.fill();
-
-        // Wire-like tendrils around head
         jCtx.lineWidth = 5;
         for (let k = 0; k < 8; k++) {
           const ang = (k / 8) * Math.PI * 2 + p * 2;
-          jCtx.beginPath();
-          jCtx.moveTo(Math.cos(ang) * 40, -35 + Math.sin(ang) * 55);
-          jCtx.lineTo(Math.cos(ang) * 95 + (Math.random()-0.5)*20, -35 + Math.sin(ang) * 110);
-          jCtx.stroke();
+          jCtx.beginPath(); jCtx.moveTo(Math.cos(ang)*40, -35+Math.sin(ang)*55);
+          jCtx.lineTo(Math.cos(ang)*95+(Math.random()-0.5)*20, -35+Math.sin(ang)*110); jCtx.stroke();
         }
-
-        // Hollow Glowing White-Red Eyes
         jCtx.fillStyle = flash === 1 ? '#ff1e2d' : '#ffffff';
-        jCtx.beginPath();
-        jCtx.ellipse(-22, -52, 13, 18, -0.15, 0, Math.PI * 2);
-        jCtx.ellipse(22, -48, 12, 19, 0.18, 0, Math.PI * 2);
-        jCtx.fill();
-
+        jCtx.beginPath(); jCtx.ellipse(-22, -52, 13, 18, -0.15, 0, Math.PI*2); jCtx.ellipse(22, -48, 12, 19, 0.18, 0, Math.PI*2); jCtx.fill();
         jCtx.fillStyle = '#000';
-        jCtx.beginPath();
-        jCtx.arc(-22 + (Math.random()-0.5)*4, -52, 4, 0, Math.PI * 2);
-        jCtx.arc(22 + (Math.random()-0.5)*4, -48, 4, 0, Math.PI * 2);
-        jCtx.fill();
+        jCtx.beginPath(); jCtx.arc(-22+(Math.random()-0.5)*4, -52, 4, 0, Math.PI*2); jCtx.arc(22+(Math.random()-0.5)*4, -48, 4, 0, Math.PI*2); jCtx.fill();
 
-        // Gaping Screaming Jaw
-        jCtx.fillStyle = '#0f0103';
-        jCtx.beginPath();
-        jCtx.ellipse(0, 6 + p * 12, 30, 26 + p * 24, 0, 0, Math.PI * 2);
-        jCtx.fill();
-
-        // Jagged pale teeth
+        jCtx.fillStyle = '#0f0103'; jCtx.beginPath(); jCtx.ellipse(0, 6+p*12, 30, 26+p*24, 0, 0, Math.PI*2); jCtx.fill();
         jCtx.fillStyle = '#d4d4c8';
-        for (let t = -22; t <= 22; t += 9) {
-          jCtx.fillRect(t - 2, -14, 4, 11);
-          jCtx.fillRect(t - 2, 18 + p * 22, 4, 11);
-        }
+        for (let t = -22; t <= 22; t += 9) { jCtx.fillRect(t-2, -14, 4, 11); jCtx.fillRect(t-2, 18+p*22, 4, 11); }
         jCtx.restore();
 
-        // Heavy VHS Static Tear Bars
         for (let s = 0; s < 14; s++) {
           jCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.65)';
           jCtx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 8);
         }
-
-        if (elapsed < 950) {
-          requestAnimationFrame(drawJumpscareFrame);
-        } else {
-          jCanvas.style.display = 'none';
-          endGame(false);
-        }
+        if (elapsed < 950) requestAnimationFrame(drawJumpscareFrame);
+        else { jCanvas.style.display = 'none'; endGame(false); }
       }
       requestAnimationFrame(drawJumpscareFrame);
     }
@@ -854,17 +713,27 @@
         playWinSound();
         endBadge.textContent = 'SURVIVED'; endBadge.classList.add('win');
         endTitle.textContent = 'Berhasil Keluar Level 0!';
-        endDesc.textContent = 'Semua 6 barang terkumpul dan kamu lolos melewati Pintu EXIT!';
+        endDesc.textContent = `Kamu lolos di mode ${DIFFICULTY_PRESETS[currentDiff].label} setelah mengumpulkan semua 6 barang!`;
       } else {
         endBadge.textContent = 'SIGNAL LOST'; endBadge.classList.remove('win');
         endTitle.textContent = 'OOF! Kamu Tertangkap';
-        endDesc.textContent = `Rekaman terputus. Kamu mengumpulkan ${collectedCount} dari 6 barang.`;
+        endDesc.textContent = `Rekaman terputus di mode ${DIFFICULTY_PRESETS[currentDiff].label}. Kamu mengumpulkan ${collectedCount} dari 6 barang.`;
       }
     }
 
     // ==========================================
-    // BFS PATHFINDING
+    // LINE-OF-SIGHT & BFS PATHFINDING
     // ==========================================
+    function hasLineOfSight(x1, y1, x2, y2) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.ceil(dist * 4);
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        if (isWall(Math.floor(x1 + (x2 - x1) * t), Math.floor(y1 + (y2 - y1) * t))) return false;
+      }
+      return true;
+    }
+
     function findNextStep(sx, sy, tx, ty) {
       const startX = Math.floor(sx), startY = Math.floor(sy);
       const goalX = Math.floor(tx), goalY = Math.floor(ty);
@@ -885,9 +754,7 @@
           const nx = cx + dirs[d][0], ny = cy + dirs[d][1];
           if (!isWall(nx, ny)) {
             const idx = ny * MAP_SIZE + nx;
-            if (!visited[idx]) {
-              visited[idx] = 1; parent[idx] = curr; queue.push(idx);
-            }
+            if (!visited[idx]) { visited[idx] = 1; parent[idx] = curr; queue.push(idx); }
           }
         }
       }
@@ -911,7 +778,6 @@
     function update(dt, now) {
       if (gameState !== 'playing') return;
 
-      // Update VHS Clock
       const elapsed = Math.floor((now - startTimestamp) / 1000);
       const hh = String(Math.floor(elapsed / 3600)).padStart(2, '0');
       const mm = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
@@ -926,8 +792,7 @@
       if (keys['KeyS'] || keys['ArrowDown']) moveF -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) moveR += 1;
       if (keys['KeyA'] || keys['ArrowLeft']) moveR -= 1;
-      moveF -= joyVec.y;
-      moveR += joyVec.x;
+      moveF -= joyVec.y; moveR += joyVec.x;
 
       const cfg = DIFFICULTY_PRESETS[currentDiff];
       const moving = Math.hypot(moveF, moveR) > 0.05;
@@ -936,7 +801,18 @@
       else player.stamina = Math.min(100, player.stamina + cfg.staminaRegen * dt);
       staminaFill.style.width = `${player.stamina}%`;
 
-      const speed = wantsSprint ? 3.9 : 2.35;
+      // Flashlight battery drain
+      if (player.flashlight) {
+        player.battery = Math.max(0, player.battery - cfg.batDrain * dt);
+        if (player.battery <= 0) {
+          player.flashlight = false;
+          flashlightBtn.textContent = '🔦 OFF';
+          showToast('Baterai senter habis!');
+        }
+      }
+      batteryFill.style.width = `${player.battery}%`;
+
+      const speed = wantsSprint ? 4.0 : 2.4;
       if (moving) {
         const len = Math.hypot(moveF, moveR);
         moveF /= len; moveR /= len;
@@ -954,30 +830,40 @@
         player.bob *= 0.85;
       }
 
+      // Collect Items + Recharge Battery
       items.forEach(it => {
-        if (!it.collected && Math.hypot(player.x - it.x, player.y - it.y) < 0.7) {
+        if (!it.collected && Math.hypot(player.x - it.x, player.y - it.y) < 0.72) {
           it.collected = true;
           collectedCount++;
+          player.battery = Math.min(100, player.battery + 35);
           playPickupSound();
-          itemCounterEl.textContent = `${collectedCount} / 6`;
+          itemCounterEl.textContent = `[${collectedCount}/6]`;
           if (collectedCount >= 6) {
             itemCounterEl.classList.add('done');
-            objLabelEl.textContent = 'Cari Pintu EXIT!';
-            showToast('Semua barang terkumpul! Cari Pintu EXIT Hijau di utara!');
+            objLabelEl.textContent = 'EXIT (UTARA)';
+            showToast('Semua barang terkumpul! Lari ke Pintu EXIT Hijau di Utara!');
           } else {
-            showToast(`Dapat ${it.name}! (${collectedCount}/6)`);
+            showToast(`Dapat ${it.name}! (+35% Baterai) [${collectedCount}/6]`);
           }
         }
       });
 
-      // Exit Door at MAP[0][9] -> x: 9.5, y: 1.0
-      if (collectedCount >= 6 && Math.hypot(player.x - 9.5, player.y - 1.25) < 0.85) {
+      // Exit Door at MAP[0][13] -> x: 13.5, y: 1.0
+      if (collectedCount >= 6 && Math.hypot(player.x - 13.5, player.y - 1.25) < 0.9) {
         endGame(true); return;
       }
 
-      // Monster AI
+      // Monster AI with Line-of-Sight Stealth!
       const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      monster.chasing = distM < cfg.detectBase + collectedCount * cfg.detectStep;
+      const canSee = hasLineOfSight(monster.x, monster.y, player.x, player.y);
+      const detectRange = cfg.detectBase + collectedCount * cfg.detectStep + (player.flashlight ? 2.5 : 0);
+
+      if ((canSee && distM < detectRange) || distM < 4.5) {
+        monster.chasing = true;
+      } else if (!canSee && distM > detectRange * 0.85) {
+        monster.chasing = false;
+      }
+
       monster.pathTimer -= dt;
       if (monster.pathTimer <= 0) {
         monster.pathTimer = 0.25;
@@ -1005,22 +891,23 @@
       monster.x += (mx / mlen) * mSpeed * dt;
       monster.y += (my / mlen) * mSpeed * dt;
 
-      const danger = Math.max(0, Math.min(1, 1 - (distM - 0.8) / 7.5));
+      const danger = Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.0));
       dangerFill.style.width = `${Math.round(danger * 100)}%`;
       dangerOverlay.style.opacity = (danger * 0.85).toFixed(2);
       const bpm = Math.round(72 + danger * 98);
-      bpmReadout.textContent = `♥ ${bpm} BPM`;
-      bpmReadout.style.color = danger > 0.45 ? '#ef4444' : '#fca5a5';
+      const statusTxt = monster.chasing ? 'CHASE!' : (danger > 0.2 ? 'NEAR' : 'SAFE');
+      bpmReadout.textContent = `♥ ${bpm} BPM • ${statusTxt}`;
+      bpmReadout.style.color = monster.chasing ? '#ef4444' : '#fca5a5';
 
       if (danger > 0.15 && now > nextHeartbeat) {
         playHeartbeat(danger);
         nextHeartbeat = now + Math.max(290, 950 - danger * 650);
       }
-      if (distM < 0.55) triggerJumpscare();
+      if (distM < 0.58) triggerJumpscare();
     }
 
     // ==========================================
-    // PIXEL-BUFFER RAYCASTER (FLOOR + CEILING + WALLS)
+    // PIXEL-BUFFER RAYCASTER RENDERER
     // ==========================================
     const FOV = Math.PI / 3;
     const planeLen = Math.tan(FOV / 2);
@@ -1028,11 +915,13 @@
     let lastTime = performance.now();
 
     function shadeABGR(col, factor) {
-      const r = ((col & 255) * factor) | 0;
-      const g = (((col >> 8) & 255) * factor) | 0;
-      const b = (((col >> 16) & 255) * factor) | 0;
+      const r = Math.min(255, ((col & 255) * factor) | 0);
+      const g = Math.min(255, (((col >> 8) & 255) * factor) | 0);
+      const b = Math.min(255, (((col >> 16) & 255) * factor) | 0);
       return (255 << 24) | (b << 16) | (g << 8) | r;
     }
+
+    const WALL_TEX_MAP = [null, wallTex, exitTex, graffitiTex, moldTex, redWallTex];
 
     function render(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -1041,7 +930,7 @@
 
       const t = now * 0.001;
       const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      const danger = gameState === 'playing' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 7.5)) : 0;
+      const danger = gameState === 'playing' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.0)) : 0;
       const flicker = (Math.sin(t * 19) > 0.93 && Math.sin(t * 47) > 0.4) ? 0.55 : 1.0;
 
       const dirX = Math.cos(player.angle), dirY = Math.sin(player.angle);
@@ -1053,7 +942,7 @@
       const cfgR = DIFFICULTY_PRESETS[currentDiff];
       const lightReach = (player.flashlight ? cfgR.lightOn : cfgR.lightOff) * flicker;
 
-      // 1. Textured Floor & Ceiling (with Fluorescent Light Panels!)
+      // 1. Floor & Ceiling
       for (let y = 0; y < RH; y++) {
         const isFloor = y > halfH;
         const p = isFloor ? (y - halfH) : (halfH - y);
@@ -1067,41 +956,29 @@
         const rowOffset = y * RW;
 
         for (let x = 0; x < RW; x++) {
-          const cellX = fx | 0;
-          const cellY = fy | 0;
-          const tx = ((fx * 64) & 63);
-          const ty = ((fy * 64) & 63);
+          const cellX = fx | 0, cellY = fy | 0;
+          const tx = ((fx * 64) & 63), ty = ((fy * 64) & 63);
           const tidx = (ty << 6) + tx;
 
-          let col;
-          let shade = baseShade;
+          let col, shade = baseShade;
           if (isFloor) {
             col = floorTex[tidx];
           } else {
-            // Every 2nd tile has a glowing fluorescent light panel!
             const hasLight = ((cellX + cellY) & 1) === 0;
             col = hasLight ? ceilLightTex[tidx] : ceilTex[tidx];
-            if (hasLight && col === ceilLightTex[tidx] && tx >= 12 && tx <= 51 && ty >= 18 && ty <= 45) {
-              shade = Math.max(shade, 0.72 * flicker);
-            }
+            if (hasLight && tx >= 12 && tx <= 51 && ty >= 18 && ty <= 45) shade = Math.max(shade, 0.72 * flicker);
           }
-
           buf32[rowOffset + x] = shadeABGR(col, shade);
-          fx += floorStepX;
-          fy += floorStepY;
+          fx += floorStepX; fy += floorStepY;
         }
       }
 
-      // 2. Textured Raycast Walls
+      // 2. Raycast Multi-Zone Walls
       for (let x = 0; x < RW; x++) {
         const camX = (2 * x / RW) - 1;
-        const rayDirX = dirX + planeX * camX;
-        const rayDirY = dirY + planeY * camX;
-
-        let mapX = player.x | 0;
-        let mapY = player.y | 0;
-        const deltaDistX = Math.abs(1 / (rayDirX || 1e-6));
-        const deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
+        const rayDirX = dirX + planeX * camX, rayDirY = dirY + planeY * camX;
+        let mapX = player.x | 0, mapY = player.y | 0;
+        const deltaDistX = Math.abs(1 / (rayDirX || 1e-6)), deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
 
         let stepX, stepY, sideDistX, sideDistY;
         if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
@@ -1110,7 +987,7 @@
         else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
 
         let hit = 0, side = 0;
-        for (let s = 0; s < 32; s++) {
+        for (let s = 0; s < 36; s++) {
           if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
           else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
           if (mapX < 0 || mapY < 0 || mapX >= MAP_SIZE || mapY >= MAP_SIZE) { hit = 1; break; }
@@ -1123,8 +1000,7 @@
         zBuffer[x] = perpDist;
 
         const lineH = (RH / perpDist) | 0;
-        let drawStart = (halfH - (lineH >> 1)) | 0;
-        let drawEnd = (halfH + (lineH >> 1)) | 0;
+        let drawStart = (halfH - (lineH >> 1)) | 0, drawEnd = (halfH + (lineH >> 1)) | 0;
         const origStart = drawStart;
         if (drawStart < 0) drawStart = 0;
         if (drawEnd >= RH) drawEnd = RH - 1;
@@ -1132,15 +1008,14 @@
         let wallX = side === 0 ? player.y + perpDist * rayDirY : player.x + perpDist * rayDirX;
         wallX -= Math.floor(wallX);
         const texX = Math.max(0, Math.min(63, (wallX * 64) | 0));
-        const tex = hit === 2 ? exitTex : wallTex;
+        const tex = WALL_TEX_MAP[hit] || wallTex;
 
         let shade = Math.max(0.1, 1.0 - perpDist / lightReach);
         if (side === 1) shade *= 0.82;
-        if (hit === 2 && collectedCount >= 6) shade = Math.max(shade, 0.85);
+        if (hit === 2 && collectedCount >= 6) shade = Math.max(shade, 0.88);
 
         const texStep = 64 / lineH;
         let texPos = (drawStart - origStart) * texStep;
-
         for (let y = drawStart; y <= drawEnd; y++) {
           const texY = (texPos | 0) & 63;
           texPos += texStep;
@@ -1148,27 +1023,21 @@
         }
       }
 
-      // 3. VHS Tracking Tear when Monster is close
+      // 3. VHS Tracking Tear
       if (danger > 0.35) {
         const glitchLines = Math.floor(danger * 10);
         for (let g = 0; g < glitchLines; g++) {
-          const gy = Math.floor(Math.random() * RH);
-          const shift = Math.floor((Math.random() - 0.5) * danger * 18);
-          if (shift > 0) {
-            for (let x = RW - 1; x >= shift; x--) buf32[gy * RW + x] = buf32[gy * RW + x - shift];
-          }
+          const gy = Math.floor(Math.random() * RH), shift = Math.floor((Math.random() - 0.5) * danger * 18);
+          if (shift > 0) for (let x = RW - 1; x >= shift; x--) buf32[gy * RW + x] = buf32[gy * RW + x - shift];
         }
       }
 
       ctx.putImageData(imgData, 0, 0);
 
-      // 4. Depth-Sorted Sprites (Items + Backrooms Entity)
+      // 4. Depth-Sorted Sprites (Detailed Items + Bacteria Entity)
       const sprites = [];
-      items.forEach((it, idx) => {
-        if (!it.collected) sprites.push({ type: 'item', x: it.x, y: it.y, col: it.col, idx });
-      });
+      items.forEach((it, idx) => { if (!it.collected) sprites.push({ type: 'item', ...it, idx }); });
       sprites.push({ type: 'monster', x: monster.x, y: monster.y });
-
       sprites.forEach(s => { s.dist = (player.x - s.x) ** 2 + (player.y - s.y) ** 2; });
       sprites.sort((a, b) => b.dist - a.dist);
 
@@ -1183,45 +1052,46 @@
         const sprH = Math.abs(Math.floor(RH / transY));
 
         if (s.type === 'item') {
-          const itemH = sprH * 0.38;
-          const itemW = itemH;
+          const itemH = sprH * 0.42, itemW = itemH * 0.78;
           const bobOffset = Math.sin(t * 4 + s.idx) * (sprH * 0.06);
           const topY = halfH + sprH * 0.08 + bobOffset;
-          const startX = Math.floor(screenX - itemW / 2);
-          const endX = Math.floor(screenX + itemW / 2);
+          const startX = Math.floor(screenX - itemW / 2), endX = Math.floor(screenX + itemW / 2);
 
           for (let stripe = startX; stripe < endX; stripe++) {
             if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
-              ctx.fillStyle = s.col;
-              ctx.fillRect(stripe, topY, 1, itemH);
-              if (Math.abs(stripe - screenX) < itemW * 0.2) {
-                ctx.fillStyle = 'rgba(255,255,255,0.6)';
-                ctx.fillRect(stripe, topY + itemH * 0.15, 1, itemH * 0.25);
+              const u = (stripe - startX) / itemW;
+              // Bottle / Cassette / Key silhouette detail
+              if (s.kind === 'bottle' && (u < 0.25 || u > 0.75)) {
+                ctx.fillStyle = s.col;
+                ctx.fillRect(stripe, topY + itemH * 0.28, 1, itemH * 0.72);
+              } else {
+                ctx.fillStyle = s.col;
+                ctx.fillRect(stripe, topY, 1, itemH);
+              }
+              if (u > 0.35 && u < 0.55) {
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                ctx.fillRect(stripe, topY + itemH * 0.18, 1, itemH * 0.22);
               }
             }
           }
         } else {
-          // Tall Lanky Backrooms Entity (Roblox-Bacteria Hybrid)
-          const mH = sprH * 0.92;
-          const mW = mH * 0.46;
+          // Tall Lanky Bacteria Entity
+          const mH = sprH * 0.94, mW = mH * 0.48;
           const topY = halfH - mH * 0.48;
-          const startX = Math.floor(screenX - mW / 2);
-          const endX = Math.floor(screenX + mW / 2);
+          const startX = Math.floor(screenX - mW / 2), endX = Math.floor(screenX + mW / 2);
 
           for (let stripe = startX; stripe < endX; stripe++) {
             if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
               const u = (stripe - startX) / mW;
-              // Thin dark limbs & torso
-              if (u < 0.15 || u > 0.85 || (u > 0.28 && u < 0.72)) {
-                ctx.fillStyle = '#080709';
+              if (u < 0.14 || u > 0.86 || (u > 0.30 && u < 0.70)) {
+                ctx.fillStyle = '#070608';
                 ctx.fillRect(stripe, topY + mH * 0.22, 1, mH * 0.78);
               }
-              // Distorted Head + Glowing Red/White Eyes
               if (u > 0.25 && u < 0.75) {
-                ctx.fillStyle = '#121014';
-                ctx.fillRect(stripe, topY, 1, mH * 0.24);
+                ctx.fillStyle = '#100e12';
+                ctx.fillRect(stripe, topY, 1, mH * 0.25);
                 if ((u > 0.33 && u < 0.43) || (u > 0.57 && u < 0.67)) {
-                  ctx.fillStyle = '#ff2233';
+                  ctx.fillStyle = monster.chasing ? '#ff1e2d' : '#f8fafc';
                   ctx.fillRect(stripe, topY + mH * 0.08, 1, mH * 0.04);
                 }
               }
