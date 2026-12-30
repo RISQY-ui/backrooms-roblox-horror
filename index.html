@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>THE BACKROOMS — Level 0 (Found Footage)</title>
+  <meta name="theme-color" content="#ca8a04" />
+  <link rel="manifest" href="manifest.json" />
+  <title>THE BACKROOMS — Level 0 (Mabar &amp; Solo)</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -85,7 +88,6 @@
       padding: 5px 9px; border-radius: 4px;
       font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
       cursor: pointer; font-family: 'Courier New', Courier, monospace;
-      backdrop-filter: blur(2px);
     }
     .hud-btn:active { background: rgba(255, 255, 255, 0.2); }
 
@@ -120,55 +122,86 @@
 
     #toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 10, 8, 0.82); border: 1px solid rgba(254, 240, 138, 0.55);
+      background: rgba(10, 10, 8, 0.84); border: 1px solid rgba(254, 240, 138, 0.55);
       padding: 6px 12px; border-radius: 4px;
       font-size: 12px; font-weight: 700; color: #fef08a;
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
-      text-align: center; max-width: 90%;
+      text-align: center; max-width: 90%; z-index: 25;
     }
 
     /* Modals */
     .screen-overlay {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(8, 7, 4, 0.62); z-index: 20;
+      padding: 12px; background: rgba(8, 7, 4, 0.68); z-index: 20;
       font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-y: auto;
     }
     .screen-overlay.hidden { display: none; }
     .modal-card {
-      max-width: 430px; width: 100%;
+      max-width: 440px; width: 100%;
       background: rgba(18, 17, 12, 0.96);
       border: 2px solid rgba(253, 224, 71, 0.4);
-      border-radius: 12px; padding: 20px; text-align: center;
-      box-shadow: 0 18px 46px rgba(0,0,0,0.8);
+      border-radius: 12px; padding: 18px; text-align: center;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.85);
     }
     .badge-rblx {
       display: inline-block; background: #dc2626; color: #fff;
       font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
-      padding: 4px 10px; border-radius: 5px; margin-bottom: 8px;
+      padding: 4px 10px; border-radius: 5px; margin-bottom: 6px;
     }
     .badge-rblx.win { background: #16a34a; }
-    .modal-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #fef08a; }
-    .modal-card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px; }
-    .rules-list {
-      text-align: left; background: rgba(0,0,0,0.45);
-      border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
-      font-size: 12px; color: #e2e8f0; line-height: 1.6;
-    }
-    .diff-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .modal-card h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; color: #fef08a; }
+    .modal-card p { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 10px; }
+
+    .diff-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .diff-btn {
-      padding: 8px 6px; border-radius: 7px; font-size: 12px; font-weight: 800;
+      padding: 7px 6px; border-radius: 7px; font-size: 11px; font-weight: 800;
       cursor: pointer; border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06); color: #cbd5e1;
     }
     .diff-btn.active[data-diff="easy"] { background: rgba(22, 163, 74, 0.3); border-color: #4ade80; color: #4ade80; }
     .diff-btn.active[data-diff="normal"] { background: rgba(202, 138, 4, 0.3); border-color: #fde047; color: #fde047; }
     .diff-btn.active[data-diff="hard"] { background: rgba(220, 38, 38, 0.3); border-color: #f87171; color: #f87171; }
+
+    /* Mabar / Multiplayer Panel */
+    .mabar-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px; padding: 10px; margin-bottom: 12px;
+      text-align: left;
+    }
+    .mabar-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .mabar-input {
+      flex: 1; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 6px; padding: 7px 9px; color: #fff;
+      font-size: 12px; outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .mabar-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .tab-btn {
+      padding: 7px 4px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06); color: #cbd5e1;
+    }
+    .tab-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .room-status { font-size: 11px; color: #fde047; line-height: 1.4; }
+    .copy-btn {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
     .primary-btn {
-      width: 100%; padding: 12px 16px;
+      width: 100%; padding: 11px 16px;
       background: #ca8a04; color: #fff; border: none; border-radius: 8px;
-      font-size: 15px; font-weight: 800; cursor: pointer;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 8px;
     }
     .primary-btn:active { transform: scale(0.98); }
+    .app-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sec-btn {
+      padding: 8px 6px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+      color: #e2e8f0; cursor: pointer;
+    }
 
     /* Mobile Touch POV */
     #mobileControls { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
@@ -195,7 +228,6 @@
       color: rgba(255, 255, 255, 0.78); font-weight: 700; font-size: 10px; letter-spacing: 0.08em;
       pointer-events: auto; touch-action: none; font-family: 'Courier New', Courier, monospace;
     }
-    #sprintTouchBtn:active { background: rgba(255, 255, 255, 0.22); }
   </style>
 </head>
 <body>
@@ -216,14 +248,14 @@
     <div class="top-bar">
       <div class="vhs-rec">
         <div class="rec-row"><span class="rec-dot"></span> REC • CAM-04</div>
-        <div class="vhs-sub">LVL 0 // POV [<span id="modeTag">NORMAL</span>]</div>
+        <div class="vhs-sub">LVL 0 (40x40) [<span id="modeTag">NORMAL</span>] <span id="mabarTag"></span></div>
       </div>
 
       <div class="obj-box">
         <div class="obj-title">TARGET</div>
         <div class="obj-row">
           <span id="objLabel">BARANG</span>
-          <span id="itemCounter" class="badge-cnt">[0/6]</span>
+          <span id="itemCounter" class="badge-cnt">[0/8]</span>
         </div>
       </div>
 
@@ -268,20 +300,45 @@
   <!-- Start Screen -->
   <div id="startScreen" class="screen-overlay">
     <div class="modal-card">
-      <span class="badge-rblx">FOUND FOOTAGE • ROBLOX HORROR</span>
-      <h1>THE BACKROOMS: LEVEL 0</h1>
-      <p>Kamu terlempar ke labirin Level 0 dengan aula berpilar, koridor berjamur, coretan peringatan, dan zona lampu merah.</p>
-      <div class="rules-list">
-        <div>📦 <strong>Kumpulkan 6 barang</strong> (Almond Water, Kaset VHS, Kunci, dll) — tiap barang mengisi ulang baterai sentermu!</div>
-        <div>👁️ <strong>Sembunyi di balik pilar/tembok</strong> untuk memutus pandangan Entitas <em>Bacteria</em>.</div>
-        <div>🚪 <strong>Menuju Pintu EXIT Hijau</strong> di sisi Utara setelah semua barang terkumpul.</div>
-      </div>
+      <span class="badge-rblx">BACKROOMS LEVEL 0 • 40x40 MAP</span>
+      <h1>THE BACKROOMS: MABAR</h1>
+      <p>Map raksasa 40×40 (Aula Pilar, Zona Jamur, Zona Merah) dengan 8 barang &amp; mode Mabar P2P!</p>
+
       <div class="diff-group">
         <button class="diff-btn" data-diff="easy">EASY</button>
         <button class="diff-btn active" data-diff="normal">NORMAL</button>
         <button class="diff-btn" data-diff="hard">HARD</button>
       </div>
+
+      <div class="mabar-box">
+        <div class="mabar-row">
+          <input id="playerNameInput" class="mabar-input" maxlength="12" placeholder="Nama kamu (cth: Rizky)" value="Survivor" />
+        </div>
+        <div class="mabar-tabs">
+          <button class="tab-btn active" data-net="solo">SOLO</button>
+          <button class="tab-btn" data-net="host">BUAT ROOM</button>
+          <button class="tab-btn" data-net="join">GABUNG</button>
+        </div>
+        <div id="hostPanel" style="display:none">
+          <div class="mabar-row">
+            <span class="room-status" id="hostStatus">Kode Room: <strong id="roomCodeTxt">----</strong></span>
+            <button id="copyRoomBtn" class="copy-btn">📋 Salin Link</button>
+          </div>
+        </div>
+        <div id="joinPanel" style="display:none">
+          <div class="mabar-row">
+            <input id="joinCodeInput" class="mabar-input" maxlength="6" placeholder="Masukkan Kode (cth: 4821)" />
+            <button id="connectBtn" class="copy-btn">Gabung</button>
+          </div>
+          <div class="room-status" id="joinStatus">Masukkan 4 digit kode room temanmu.</div>
+        </div>
+      </div>
+
       <button id="startBtn" class="primary-btn">MASUK KE LEVEL 0</button>
+      <div class="app-actions">
+        <button id="installAppBtn" class="sec-btn">📲 Install Aplikasi</button>
+        <button id="downloadHtmlBtn" class="sec-btn">⬇️ Download File (.HTML)</button>
+      </div>
     </div>
   </div>
 
@@ -290,18 +347,46 @@
     <div class="modal-card">
       <span id="endBadge" class="badge-rblx">SIGNAL LOST</span>
       <h1 id="endTitle">OOF! Kamu Tertangkap</h1>
-      <p id="endDesc">Rekaman terputus. Entitas Backrooms menangkapmu.</p>
-      <button id="restartBtn" class="primary-btn">COBA LAGI</button>
+      <p id="endDesc">Rekaman terputus.</p>
+      <button id="restartBtn" class="primary-btn">MAIN LAGI</button>
     </div>
   </div>
 
   <script>
   (() => {
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    installAppBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert('Untuk menginstall jadi Aplikasi di HP/PC:\n• Android Chrome/Brave: Tekan menu titik tiga (⋮) -> "Tambahkan ke Layar Utama" / "Install App".\n• iPhone Safari: Tekan ikon Share -> "Add to Home Screen".');
+      }
+    });
+
+    document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Backrooms_Level0_Roblox.html';
+      a.click();
+    });
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const RW = 320, RH = 180;
-    canvas.width = RW;
-    canvas.height = RH;
+    canvas.width = RW; canvas.height = RH;
     const imgData = ctx.createImageData(RW, RH);
     const buf32 = new Uint32Array(imgData.data.buffer);
 
@@ -324,33 +409,23 @@
     const vhsClock = document.getElementById('vhsClock');
     const bpmReadout = document.getElementById('bpmReadout');
     const modeTagEl = document.getElementById('modeTag');
+    const mabarTagEl = document.getElementById('mabarTag');
 
     // ==========================================
-    // PIXEL TEXTURES (64x64 RGBA Uint32)
+    // PIXEL TEXTURES (64x64)
     // ==========================================
-    function packABGR(r, g, b) {
-      return (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
-    }
-    function hash2(x, y) {
-      let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return n - Math.floor(n);
-    }
+    function packABGR(r, g, b) { return (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255); }
+    function hash2(x, y) { let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
 
-    const wallTex = new Uint32Array(4096);     // 1: Classic Level 0 Yellow Wallpaper
-    const exitTex = new Uint32Array(4096);     // 2: EXIT Door
-    const graffitiTex = new Uint32Array(4096); // 3: Warning Graffiti Wall ("RUN" / arrow)
-    const moldTex = new Uint32Array(4096);     // 4: Damp Moldy Wall
-    const redWallTex = new Uint32Array(4096);  // 5: Red Emergency Corridor Wall
-    const floorTex = new Uint32Array(4096);
-    const ceilTex = new Uint32Array(4096);
-    const ceilLightTex = new Uint32Array(4096);
+    const wallTex = new Uint32Array(4096), exitTex = new Uint32Array(4096);
+    const graffitiTex = new Uint32Array(4096), moldTex = new Uint32Array(4096);
+    const redWallTex = new Uint32Array(4096), floorTex = new Uint32Array(4096);
+    const ceilTex = new Uint32Array(4096), ceilLightTex = new Uint32Array(4096);
 
     for (let y = 0; y < 64; y++) {
       for (let x = 0; x < 64; x++) {
         const idx = y * 64 + x;
         const n = (hash2(x, y) - 0.5) * 14;
-
-        // 1. Classic Level 0 Wallpaper
         let wr = 205 + n, wg = 186 + n, wb = 96 + n * 0.5;
         if (x % 8 === 0 || x % 8 === 1) { wr -= 18; wg -= 18; wb -= 10; }
         if ((x % 16 === 4 || x % 16 === 5) && (y % 16 >= 4 && y % 16 <= 9)) { wr -= 24; wg -= 24; wb -= 14; }
@@ -358,40 +433,27 @@
         else if (y >= 50) { const d = (y - 50) / 8; wr -= d * 45; wg -= d * 42; wb -= d * 22; }
         wallTex[idx] = packABGR(wr, wg, wb);
 
-        // 2. Exit Door
         let er = 44 + n * 0.4, eg = 52 + n * 0.4, eb = 62 + n * 0.4;
         if (x >= 10 && x <= 53 && y >= 6) { er = 24; eg = 30; eb = 36; }
         if (x >= 18 && x <= 45 && y >= 12 && y <= 22) { er = 34; eg = 220; eb = 98; }
         if (x >= 46 && x <= 49 && y >= 34 && y <= 40) { er = 210; eg = 215; eb = 220; }
         exitTex[idx] = packABGR(er, eg, eb);
 
-        // 3. Graffiti Warning Wall (black scrawled arrow & scratch marks)
         let gr = wr, gg = wg, gb = wb;
-        const isArrowShaft = (y >= 28 && y <= 31 && x >= 14 && x <= 46);
-        const isArrowHead = (x >= 36 && x <= 48 && Math.abs(y - 29.5) <= (48 - x));
-        const isScratch = (x >= 18 && x <= 20 && y >= 14 && y <= 24) || (x >= 24 && x <= 26 && y >= 12 && y <= 23) || (x >= 30 && x <= 32 && y >= 15 && y <= 25);
-        if (isArrowShaft || isArrowHead || isScratch) { gr = 22; gg = 14; gb = 14; }
+        const isArrow = (y >= 28 && y <= 31 && x >= 14 && x <= 46) || (x >= 36 && x <= 48 && Math.abs(y - 29.5) <= (48 - x));
+        const isScratch = (x >= 18 && x <= 20 && y >= 14 && y <= 24) || (x >= 24 && x <= 26 && y >= 12 && y <= 23);
+        if (isArrow || isScratch) { gr = 22; gg = 14; gb = 14; }
         graffitiTex[idx] = packABGR(gr, gg, gb);
 
-        // 4. Moldy Water-Damaged Wall
         let mr = wr * 0.78, mg = wg * 0.78, mb = wb * 0.7;
-        if (hash2(Math.floor(x / 4), Math.floor(y / 4)) > 0.62 || y > 40) {
-          mr *= 0.58; mg *= 0.62; mb *= 0.5;
-        }
+        if (hash2(Math.floor(x / 4), Math.floor(y / 4)) > 0.62 || y > 40) { mr *= 0.58; mg *= 0.62; mb *= 0.5; }
         moldTex[idx] = packABGR(mr, mg, mb);
 
-        // 5. Red Emergency Light Wall
         redWallTex[idx] = packABGR(Math.min(255, wr * 1.15), wg * 0.38, wb * 0.35);
 
-        // Floor (Damp Carpet)
         const cn = (hash2(x * 1.3, y * 1.3) - 0.5) * 24;
-        floorTex[idx] = packABGR(
-          Math.max(40, Math.min(200, 146 + cn)),
-          Math.max(40, Math.min(190, 130 + cn)),
-          Math.max(20, Math.min(120, 68 + cn * 0.6))
-        );
+        floorTex[idx] = packABGR(Math.max(40, Math.min(200, 146 + cn)), Math.max(40, Math.min(190, 130 + cn)), Math.max(20, Math.min(120, 68 + cn * 0.6)));
 
-        // Ceiling
         const isGrid = (x % 32 === 0 || y % 32 === 0);
         ceilTex[idx] = packABGR(isGrid ? 115 : 168 + n * 0.6, isGrid ? 108 : 158 + n * 0.6, isGrid ? 78 : 112 + n * 0.4);
         ceilLightTex[idx] = (x >= 12 && x <= 51 && y >= 18 && y <= 45) ? packABGR(255, 252, 232) : ceilTex[idx];
@@ -399,40 +461,63 @@
     }
 
     // ==========================================
-    // 28x28 MULTI-ZONE BACKROOMS LEVEL 0 MAP
-    // 1=Wallpaper, 2=EXIT, 3=Graffiti, 4=Mold, 5=Red Zone
+    // BIG 40x40 MULTI-SECTOR BACKROOMS MAP (SEEDED)
     // ==========================================
-    const MAP_SIZE = 28;
-    const MAP = [
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,5,5,5,5,5,1],
-      [1,0,1,0,1,0,1,0,1,1,1,0,3,0,3,0,1,1,1,0,1,5,0,0,0,0,5,1],
-      [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,5,5,0,5,1],
-      [1,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1,1,0,1,0,1,5,0,0,5,0,5,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,5,5,0,0,0,5,1],
-      [1,1,1,0,1,1,1,0,1,1,0,1,0,1,0,1,0,1,1,0,1,5,0,0,5,0,5,1],
-      [1,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,5,1],
-      [1,4,4,0,4,4,0,1,0,1,0,1,0,0,0,1,0,1,0,1,1,5,5,5,0,0,5,1],
-      [1,4,0,0,0,4,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,5,5,1],
-      [1,4,0,4,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,0,0,1,0,1,0,0,0,1],
-      [1,4,0,4,4,4,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,1],
-      [1,4,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
-      [1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1,0,1,0,1,1,1,0,1],
-      [1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1],
-      [1,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,0,1,1,0,1],
-      [1,0,1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
-      [1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
-      [1,0,1,1,1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
-      [1,1,1,0,1,1,1,0,1,0,1,1,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
-      [1,0,1,0,1,0,1,1,1,0,1,0,3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0,1,1,1,1,0,1],
-      [1,0,0,0,1,1,1,0,1,0,1,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,1],
-      [1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1],
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    ];
+    const MAP_SIZE = 40;
+    const MAP = Array.from({ length: MAP_SIZE }, () => new Uint8Array(MAP_SIZE));
+
+    (function buildBigMap() {
+      let seed = 133742;
+      function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+      // Outer border
+      for (let i = 0; i < MAP_SIZE; i++) {
+        MAP[0][i] = 1; MAP[MAP_SIZE-1][i] = 1;
+        MAP[i][0] = 1; MAP[i][MAP_SIZE-1] = 1;
+      }
+
+      // Sector wall themes + sparse maze walls
+      for (let y = 1; y < MAP_SIZE - 1; y++) {
+        for (let x = 1; x < MAP_SIZE - 1; x++) {
+          let wType = 1;
+          if (x < 16 && y < 18) wType = 4;        // NW: Moldy Damp Zone
+          else if (x > 23 && y < 18) wType = 5;   // NE: Red Emergency Zone
+          else if (y > 28) wType = (rand() < 0.2 ? 3 : 1); // South: Graffiti Maintenance
+
+          // Place maze/room walls on odd grid intersections
+          if (x % 2 === 0 && y % 2 === 0) {
+            MAP[y][x] = wType;
+            const d = Math.floor(rand() * 4);
+            const dx = [1,-1,0,0][d], dy = [0,0,1,-1][d];
+            if (x + dx > 0 && x + dx < MAP_SIZE - 1 && y + dy > 0 && y + dy < MAP_SIZE - 1) {
+              MAP[y + dy][x + dx] = wType;
+            }
+          }
+        }
+      }
+
+      // Carve The Great Pillar Lobby in Center (x: 13..26, y: 13..26)
+      for (let y = 13; y <= 26; y++) {
+        for (let x = 13; x <= 26; x++) {
+          MAP[y][x] = (x % 3 === 0 && y % 3 === 0) ? 1 : 0;
+        }
+      }
+
+      // Carve main cardinal avenues so all 4 sectors & spawn/exit are 100% connected
+      for (let i = 1; i < MAP_SIZE - 1; i++) {
+        MAP[20][i] = 0; // East-West Main Hall
+        MAP[i][20] = 0; // North-South Main Hall
+        MAP[3][i] = 0;  // North Connector
+        MAP[36][i] = 0; // South Connector
+        MAP[i][3] = 0;  // West Connector
+        MAP[i][36] = 0; // East Connector
+      }
+
+      // Spawn safe area & North EXIT Door
+      for (let y = 35; y <= 38; y++) for (let x = 18; x <= 22; x++) MAP[y][x] = 0;
+      MAP[0][20] = 2; // EXIT Door
+      MAP[1][20] = 0;
+    })();
 
     function isWall(gx, gy) {
       if (gx < 0 || gy < 0 || gx >= MAP_SIZE || gy >= MAP_SIZE) return true;
@@ -443,9 +528,9 @@
     // DIFFICULTY PRESETS
     // ==========================================
     const DIFFICULTY_PRESETS = {
-      easy: { label: 'EASY', patrolSpeed: 1.1, chaseBase: 1.55, chaseStep: 0.11, detectBase: 7.5, detectStep: 0.6, staminaDrain: 18, staminaRegen: 25, batDrain: 1.1, lightOn: 11.5, lightOff: 6.0 },
-      normal: { label: 'NORMAL', patrolSpeed: 1.35, chaseBase: 1.95, chaseStep: 0.16, detectBase: 10.5, detectStep: 0.9, staminaDrain: 26, staminaRegen: 16, batDrain: 1.8, lightOn: 9.8, lightOff: 4.8 },
-      hard: { label: 'HARD', patrolSpeed: 1.6, chaseBase: 2.3, chaseStep: 0.21, detectBase: 13.5, detectStep: 1.1, staminaDrain: 34, staminaRegen: 12, batDrain: 2.7, lightOn: 7.8, lightOff: 3.6 }
+      easy: { label: 'EASY', patrolSpeed: 1.15, chaseBase: 1.6, chaseStep: 0.1, detectBase: 8.0, detectStep: 0.5, staminaDrain: 18, staminaRegen: 25, batDrain: 1.0, lightOn: 12.0, lightOff: 6.2 },
+      normal: { label: 'NORMAL', patrolSpeed: 1.4, chaseBase: 2.0, chaseStep: 0.15, detectBase: 11.0, detectStep: 0.8, staminaDrain: 26, staminaRegen: 16, batDrain: 1.7, lightOn: 10.0, lightOff: 4.8 },
+      hard: { label: 'HARD', patrolSpeed: 1.7, chaseBase: 2.38, chaseStep: 0.18, detectBase: 14.0, detectStep: 1.0, staminaDrain: 34, staminaRegen: 12, batDrain: 2.5, lightOn: 8.0, lightOff: 3.6 }
     };
     let currentDiff = 'normal';
     document.querySelectorAll('.diff-btn').forEach(btn => {
@@ -458,7 +543,115 @@
     });
 
     // ==========================================
-    // WEB AUDIO (60Hz HUM + HEARTBEAT + BACTERIA SCREECH)
+    // MABAR (P2P WEBRTC MULTIPLAYER VIA PEERJS)
+    // ==========================================
+    let netMode = 'solo'; // 'solo' | 'host' | 'join'
+    let peer = null;
+    let hostConn = null;
+    const clientConns = new Map();
+    const remotePlayers = new Map(); // id -> { x, y, angle, name, alive }
+    let myRoomCode = '';
+
+    const hostPanel = document.getElementById('hostPanel');
+    const joinPanel = document.getElementById('joinPanel');
+    const roomCodeTxt = document.getElementById('roomCodeTxt');
+    const joinCodeInput = document.getElementById('joinCodeInput');
+    const joinStatus = document.getElementById('joinStatus');
+    const hostStatus = document.getElementById('hostStatus');
+    const playerNameInput = document.getElementById('playerNameInput');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        netMode = btn.dataset.net;
+        hostPanel.style.display = netMode === 'host' ? 'block' : 'none';
+        joinPanel.style.display = netMode === 'join' ? 'block' : 'none';
+        if (netMode === 'host') initHostPeer();
+      });
+    });
+
+    function initHostPeer() {
+      if (typeof Peer === 'undefined') {
+        hostStatus.textContent = 'PeerJS tidak tersedia (offline). Gunakan Solo.';
+        return;
+      }
+      if (peer) peer.destroy();
+      myRoomCode = String(Math.floor(1000 + Math.random() * 9000));
+      roomCodeTxt.textContent = myRoomCode;
+      peer = new Peer('backrooms-rblx-' + myRoomCode);
+      peer.on('open', () => {
+        hostStatus.innerHTML = `Kode Room: <strong id="roomCodeTxt">${myRoomCode}</strong> (0 teman)`;
+      });
+      peer.on('connection', conn => {
+        clientConns.set(conn.peer, conn);
+        conn.on('data', d => {
+          if (d && d.type === 'state') {
+            remotePlayers.set(conn.peer, d.player);
+          }
+        });
+        conn.on('close', () => {
+          clientConns.delete(conn.peer);
+          remotePlayers.delete(conn.peer);
+          updateHostCount();
+        });
+        updateHostCount();
+      });
+    }
+
+    function updateHostCount() {
+      hostStatus.innerHTML = `Kode Room: <strong id="roomCodeTxt">${myRoomCode}</strong> (${clientConns.size} teman gabung)`;
+    }
+
+    document.getElementById('copyRoomBtn').addEventListener('click', () => {
+      const url = `${location.origin}${location.pathname}?room=${myRoomCode}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      showToast(`Link Room ${myRoomCode} disalin!`);
+    });
+
+    document.getElementById('connectBtn').addEventListener('click', connectToHost);
+    function connectToHost() {
+      if (typeof Peer === 'undefined') { joinStatus.textContent = 'Butuh internet untuk Mabar.'; return; }
+      const code = joinCodeInput.value.trim();
+      if (code.length < 4) { joinStatus.textContent = 'Masukkan 4 digit kode room!'; return; }
+      joinStatus.textContent = 'Menghubungkan...';
+      if (peer) peer.destroy();
+      peer = new Peer();
+      peer.on('open', () => {
+        hostConn = peer.connect('backrooms-rblx-' + code);
+        hostConn.on('open', () => {
+          joinStatus.textContent = `Terhubung ke Room ${code}! Klik MASUK KE LEVEL 0.`;
+        });
+        hostConn.on('data', d => {
+          if (!d) return;
+          if (d.type === 'world') {
+            monster.x = d.mx; monster.y = d.my; monster.chasing = d.mc;
+            if (d.items) {
+              d.items.forEach((col, i) => { if (items[i]) items[i].collected = col; });
+              collectedCount = d.collectedCount;
+              itemCounterEl.textContent = `[${collectedCount}/8]`;
+              if (collectedCount >= 8) { itemCounterEl.classList.add('done'); objLabelEl.textContent = 'EXIT (UTARA)'; }
+            }
+            if (d.players) {
+              remotePlayers.clear();
+              d.players.forEach(p => { if (p.id !== peer.id) remotePlayers.set(p.id, p); });
+            }
+            if (d.won && gameState === 'playing') endGame(true);
+          }
+        });
+        hostConn.on('error', () => { joinStatus.textContent = 'Gagal terhubung ke room.'; });
+      });
+    }
+
+    // Auto-detect ?room=XXXX from shared URL
+    const urlRoom = new URLSearchParams(location.search).get('room');
+    if (urlRoom) {
+      document.querySelector('[data-net="join"]').click();
+      joinCodeInput.value = urlRoom;
+    }
+
+    // ==========================================
+    // WEB AUDIO
     // ==========================================
     let audioCtx = null, isMuted = false, buzzGain = null;
     let nextHeartbeat = 0, nextStep = 0;
@@ -491,10 +684,7 @@
       osc.start(t); osc.stop(t + dur);
     }
 
-    function playPickupSound() {
-      playTone(587.33, 0.12, 'triangle', 0.22);
-      setTimeout(() => playTone(880, 0.22, 'triangle', 0.22), 80);
-    }
+    function playPickupSound() { playTone(587.33, 0.12, 'triangle', 0.22); setTimeout(() => playTone(880, 0.22, 'triangle', 0.22), 80); }
     function playHeartbeat(intensity) {
       if (!audioCtx || isMuted) return;
       const vol = 0.14 + intensity * 0.36;
@@ -513,7 +703,6 @@
       const noiseGain = audioCtx.createGain(); noiseGain.gain.setValueAtTime(0.55, t); noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.95);
       noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
       noise.start(t);
-
       [155, 233, 415, 680].forEach((f, idx) => {
         const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
         osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
@@ -523,64 +712,56 @@
         osc.start(t); osc.stop(t + 0.9);
       });
     }
-    function playWinSound() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.35, 'triangle', 0.2), i * 110));
-    }
+    function playWinSound() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.35, 'triangle', 0.2), i * 110)); }
 
     muteBtn.addEventListener('click', () => {
-      isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? '🔇 OFF' : '🔊 ON';
+      isMuted = !isMuted; muteBtn.textContent = isMuted ? '🔇 OFF' : '🔊 ON';
       if (buzzGain) buzzGain.gain.value = isMuted ? 0 : 0.055;
     });
 
     // ==========================================
-    // GAME STATE
+    // GAME STATE (8 ITEMS ACROSS 40x40 MAP)
     // ==========================================
     let gameState = 'menu', startTimestamp = 0;
-    let player = { x: 13.5, y: 25.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0 };
+    let player = { x: 20.5, y: 36.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0, alive: true };
     let items = [], collectedCount = 0;
-    let monster = { x: 13.5, y: 3.5, pathTimer: 0, targetX: 13.5, targetY: 3.5, chasing: false };
+    let monster = { x: 20.5, y: 3.5, pathTimer: 0, targetX: 20.5, targetY: 3.5, chasing: false };
 
     const itemSpots = [
-      { x: 1.5, y: 1.5, name: 'Almond Water', col: '#38bdf8', kind: 'bottle' },
-      { x: 25.5, y: 2.5, name: 'Kartu Zona Merah', col: '#f43f5e', kind: 'card' },
-      { x: 2.5, y: 12.5, name: 'Kaset VHS Rusak', col: '#c084fc', kind: 'tape' },
-      { x: 26.5, y: 14.5, name: 'Baterai Senter', col: '#4ade80', kind: 'battery' },
-      { x: 1.5, y: 25.5, name: 'Kunci Master', col: '#facc15', kind: 'key' },
-      { x: 25.5, y: 25.5, name: 'Walkie-Talkie', col: '#fb923c', kind: 'radio' },
+      { x: 3.5, y: 3.5, name: 'Almond Water', col: '#38bdf8', kind: 'bottle' },
+      { x: 36.5, y: 3.5, name: 'Kartu Zona Merah', col: '#f43f5e', kind: 'card' },
+      { x: 3.5, y: 20.5, name: 'Kaset VHS Rusak', col: '#c084fc', kind: 'tape' },
+      { x: 36.5, y: 20.5, name: 'Baterai Senter', col: '#4ade80', kind: 'battery' },
+      { x: 20.5, y: 20.5, name: 'Kunci Pilar', col: '#facc15', kind: 'key' },
+      { x: 3.5, y: 36.5, name: 'Walkie-Talkie', col: '#fb923c', kind: 'radio' },
+      { x: 36.5, y: 36.5, name: 'Senter Cadangan', col: '#2dd4bf', kind: 'battery' },
+      { x: 20.5, y: 3.5, name: 'Kartu EXIT', col: '#a3e635', kind: 'card' },
     ];
 
     function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.style.opacity = '1';
-      clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
+      toastEl.textContent = msg; toastEl.style.opacity = '1';
+      clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
     }
 
     function resetGame() {
       startTimestamp = performance.now();
-      player = { x: 13.5, y: 25.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0 };
+      player = { x: 20.5, y: 36.5, angle: -Math.PI / 2, stamina: 100, battery: 100, flashlight: true, bob: 0, alive: true };
       flashlightBtn.textContent = '🔦 ON';
       collectedCount = 0;
       items = itemSpots.map(s => ({ ...s, collected: false }));
-      monster = { x: 13.5, y: 3.5, pathTimer: 0, targetX: 13.5, targetY: 3.5, chasing: false };
-      itemCounterEl.textContent = '[0/6]';
-      itemCounterEl.classList.remove('done');
+      monster = { x: 20.5, y: 3.5, pathTimer: 0, targetX: 20.5, targetY: 3.5, chasing: false };
+      itemCounterEl.textContent = '[0/8]'; itemCounterEl.classList.remove('done');
       objLabelEl.textContent = 'BARANG';
-      dangerOverlay.style.opacity = '0';
-      dangerFill.style.width = '0%';
-      staminaFill.style.width = '100%';
-      batteryFill.style.width = '100%';
+      dangerOverlay.style.opacity = '0'; dangerFill.style.width = '0%';
+      staminaFill.style.width = '100%'; batteryFill.style.width = '100%';
+      mabarTagEl.textContent = netMode === 'solo' ? '' : `• MABAR (${netMode.toUpperCase()})`;
     }
 
     // ==========================================
     // INPUT
     // ==========================================
     const keys = {};
-    window.addEventListener('keydown', e => {
-      keys[e.code] = true;
-      if (e.code === 'KeyF' && gameState === 'playing') toggleFlashlight();
-    });
+    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF' && gameState === 'playing') toggleFlashlight(); });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
     function toggleFlashlight() {
@@ -595,9 +776,7 @@
     canvas.addEventListener('mousedown', e => {
       if (gameState !== 'playing') return;
       isDragging = true; lastMouseX = e.clientX;
-      if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
-        try { canvas.requestPointerLock(); } catch (_) {}
-      }
+      if (document.pointerLockElement !== canvas && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (_) {} }
     });
     window.addEventListener('mouseup', () => { isDragging = false; });
     window.addEventListener('mousemove', e => {
@@ -628,22 +807,18 @@
     let lookTouchId = null, lastTouchX = 0;
     canvas.addEventListener('touchstart', e => {
       if (gameState !== 'playing') return;
-      for (const t of e.changedTouches) {
-        if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) { lookTouchId = t.identifier; lastTouchX = t.clientX; }
-      }
+      for (const t of e.changedTouches) if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) { lookTouchId = t.identifier; lastTouchX = t.clientX; }
     });
     canvas.addEventListener('touchmove', e => {
       if (gameState !== 'playing') return;
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) { player.angle += (t.clientX - lastTouchX) * 0.0065; lastTouchX = t.clientX; }
-      }
+      for (const t of e.changedTouches) if (t.identifier === lookTouchId) { player.angle += (t.clientX - lastTouchX) * 0.0065; lastTouchX = t.clientX; }
     });
     canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
     startBtn.addEventListener('click', () => {
       initAudio(); resetGame(); gameState = 'playing';
       startScreen.classList.add('hidden');
-      showToast('Kumpulkan 6 barang & bersembunyi dari Entitas!');
+      showToast('Kumpulkan 8 barang di map 40x40 & hindari Entitas!');
     });
     restartBtn.addEventListener('click', () => {
       initAudio(); resetGame(); gameState = 'playing';
@@ -653,6 +828,7 @@
     const jCanvas = document.getElementById('jumpscareCanvas'), jCtx = jCanvas.getContext('2d');
     function triggerJumpscare() {
       gameState = 'jumpscare';
+      player.alive = false;
       if (document.pointerLockElement) document.exitPointerLock();
       playJumpscare();
       jCanvas.style.display = 'block';
@@ -668,37 +844,22 @@
         jCtx.fillRect(0, 0, w, h);
 
         const zoom = 0.65 + p * 1.15, jx = (Math.random() - 0.5) * 34, jy = (Math.random() - 0.5) * 28;
-        jCtx.save();
-        jCtx.translate(w / 2 + jx, h / 2 + jy);
-        jCtx.scale(zoom, zoom);
-
+        jCtx.save(); jCtx.translate(w / 2 + jx, h / 2 + jy); jCtx.scale(zoom, zoom);
         jCtx.strokeStyle = '#050406'; jCtx.fillStyle = '#050406'; jCtx.lineWidth = 14;
-        for (let i = -3; i <= 3; i++) {
-          jCtx.beginPath(); jCtx.moveTo(i * 22, 190);
-          jCtx.quadraticCurveTo(i * 35 + (Math.random()-0.5)*14, 70, i * 10, -10); jCtx.stroke();
-        }
+        for (let i = -3; i <= 3; i++) { jCtx.beginPath(); jCtx.moveTo(i * 22, 190); jCtx.quadraticCurveTo(i * 35 + (Math.random()-0.5)*14, 70, i * 10, -10); jCtx.stroke(); }
         jCtx.beginPath(); jCtx.ellipse(0, -35, 58, 78, (Math.random() - 0.5) * 0.12, 0, Math.PI * 2); jCtx.fill();
-
         jCtx.lineWidth = 5;
-        for (let k = 0; k < 8; k++) {
-          const ang = (k / 8) * Math.PI * 2 + p * 2;
-          jCtx.beginPath(); jCtx.moveTo(Math.cos(ang)*40, -35+Math.sin(ang)*55);
-          jCtx.lineTo(Math.cos(ang)*95+(Math.random()-0.5)*20, -35+Math.sin(ang)*110); jCtx.stroke();
-        }
+        for (let k = 0; k < 8; k++) { const ang = (k / 8) * Math.PI * 2 + p * 2; jCtx.beginPath(); jCtx.moveTo(Math.cos(ang)*40, -35+Math.sin(ang)*55); jCtx.lineTo(Math.cos(ang)*95+(Math.random()-0.5)*20, -35+Math.sin(ang)*110); jCtx.stroke(); }
         jCtx.fillStyle = flash === 1 ? '#ff1e2d' : '#ffffff';
         jCtx.beginPath(); jCtx.ellipse(-22, -52, 13, 18, -0.15, 0, Math.PI*2); jCtx.ellipse(22, -48, 12, 19, 0.18, 0, Math.PI*2); jCtx.fill();
         jCtx.fillStyle = '#000';
         jCtx.beginPath(); jCtx.arc(-22+(Math.random()-0.5)*4, -52, 4, 0, Math.PI*2); jCtx.arc(22+(Math.random()-0.5)*4, -48, 4, 0, Math.PI*2); jCtx.fill();
-
         jCtx.fillStyle = '#0f0103'; jCtx.beginPath(); jCtx.ellipse(0, 6+p*12, 30, 26+p*24, 0, 0, Math.PI*2); jCtx.fill();
         jCtx.fillStyle = '#d4d4c8';
         for (let t = -22; t <= 22; t += 9) { jCtx.fillRect(t-2, -14, 4, 11); jCtx.fillRect(t-2, 18+p*22, 4, 11); }
         jCtx.restore();
 
-        for (let s = 0; s < 14; s++) {
-          jCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.65)';
-          jCtx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 8);
-        }
+        for (let s = 0; s < 14; s++) { jCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.65)'; jCtx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 8); }
         if (elapsed < 950) requestAnimationFrame(drawJumpscareFrame);
         else { jCanvas.style.display = 'none'; endGame(false); }
       }
@@ -713,20 +874,20 @@
         playWinSound();
         endBadge.textContent = 'SURVIVED'; endBadge.classList.add('win');
         endTitle.textContent = 'Berhasil Keluar Level 0!';
-        endDesc.textContent = `Kamu lolos di mode ${DIFFICULTY_PRESETS[currentDiff].label} setelah mengumpulkan semua 6 barang!`;
+        endDesc.textContent = `Kamu lolos di mode ${DIFFICULTY_PRESETS[currentDiff].label} setelah mengumpulkan 8 barang!`;
       } else {
         endBadge.textContent = 'SIGNAL LOST'; endBadge.classList.remove('win');
         endTitle.textContent = 'OOF! Kamu Tertangkap';
-        endDesc.textContent = `Rekaman terputus di mode ${DIFFICULTY_PRESETS[currentDiff].label}. Kamu mengumpulkan ${collectedCount} dari 6 barang.`;
+        endDesc.textContent = `Rekaman terputus. Kamu mengumpulkan ${collectedCount} dari 8 barang.`;
       }
     }
 
     // ==========================================
-    // LINE-OF-SIGHT & BFS PATHFINDING
+    // LINE-OF-SIGHT & BFS PATHFINDING (40x40)
     // ==========================================
     function hasLineOfSight(x1, y1, x2, y2) {
       const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.ceil(dist * 4);
+      const steps = Math.ceil(dist * 3);
       for (let i = 1; i < steps; i++) {
         const t = i / steps;
         if (isWall(Math.floor(x1 + (x2 - x1) * t), Math.floor(y1 + (y2 - y1) * t))) return false;
@@ -766,8 +927,10 @@
     }
 
     // ==========================================
-    // UPDATE LOOP
+    // UPDATE & NETWORK SYNC (20Hz)
     // ==========================================
+    let netSyncTimer = 0;
+
     function canMove(nx, ny, r = 0.22) {
       return !isWall(Math.floor(nx - r), Math.floor(ny - r)) &&
              !isWall(Math.floor(nx + r), Math.floor(ny - r)) &&
@@ -779,10 +942,7 @@
       if (gameState !== 'playing') return;
 
       const elapsed = Math.floor((now - startTimestamp) / 1000);
-      const hh = String(Math.floor(elapsed / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
-      const ss = String(elapsed % 60).padStart(2, '0');
-      vhsClock.textContent = `SP ${hh}:${mm}:${ss}`;
+      vhsClock.textContent = `SP ${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
 
       if (keys['KeyQ']) player.angle -= 2.4 * dt;
       if (keys['KeyE']) player.angle += 2.4 * dt;
@@ -801,18 +961,13 @@
       else player.stamina = Math.min(100, player.stamina + cfg.staminaRegen * dt);
       staminaFill.style.width = `${player.stamina}%`;
 
-      // Flashlight battery drain
       if (player.flashlight) {
         player.battery = Math.max(0, player.battery - cfg.batDrain * dt);
-        if (player.battery <= 0) {
-          player.flashlight = false;
-          flashlightBtn.textContent = '🔦 OFF';
-          showToast('Baterai senter habis!');
-        }
+        if (player.battery <= 0) { player.flashlight = false; flashlightBtn.textContent = '🔦 OFF'; showToast('Baterai senter habis!'); }
       }
       batteryFill.style.width = `${player.battery}%`;
 
-      const speed = wantsSprint ? 4.0 : 2.4;
+      const speed = wantsSprint ? 4.2 : 2.5;
       if (moving) {
         const len = Math.hypot(moveF, moveR);
         moveF /= len; moveR /= len;
@@ -822,95 +977,114 @@
         if (canMove(player.x + dx, player.y)) player.x += dx;
         if (canMove(player.x, player.y + dy)) player.y += dy;
         player.bob = Math.sin(now * (wantsSprint ? 0.017 : 0.01)) * 4.5;
-        if (now > nextStep) {
-          playTone(wantsSprint ? 120 : 90, 0.05, 'triangle', 0.06, 50);
-          nextStep = now + (wantsSprint ? 250 : 420);
-        }
+        if (now > nextStep) { playTone(wantsSprint ? 120 : 90, 0.05, 'triangle', 0.06, 50); nextStep = now + (wantsSprint ? 250 : 420); }
       } else {
         player.bob *= 0.85;
       }
 
-      // Collect Items + Recharge Battery
-      items.forEach(it => {
-        if (!it.collected && Math.hypot(player.x - it.x, player.y - it.y) < 0.72) {
-          it.collected = true;
-          collectedCount++;
-          player.battery = Math.min(100, player.battery + 35);
-          playPickupSound();
-          itemCounterEl.textContent = `[${collectedCount}/6]`;
-          if (collectedCount >= 6) {
-            itemCounterEl.classList.add('done');
-            objLabelEl.textContent = 'EXIT (UTARA)';
-            showToast('Semua barang terkumpul! Lari ke Pintu EXIT Hijau di Utara!');
+      // Items & Monster Authoritative Logic (Solo or Host)
+      if (netMode !== 'join') {
+        // Check all players (host + clients) for item pickup
+        items.forEach(it => {
+          if (it.collected) return;
+          let picked = Math.hypot(player.x - it.x, player.y - it.y) < 0.75;
+          remotePlayers.forEach(rp => { if (rp.alive && Math.hypot(rp.x - it.x, rp.y - it.y) < 0.75) picked = true; });
+          if (picked) {
+            it.collected = true;
+            collectedCount++;
+            player.battery = Math.min(100, player.battery + 35);
+            playPickupSound();
+            itemCounterEl.textContent = `[${collectedCount}/8]`;
+            if (collectedCount >= 8) {
+              itemCounterEl.classList.add('done'); objLabelEl.textContent = 'EXIT (UTARA)';
+              showToast('Semua 8 barang terkumpul! Lari ke Pintu EXIT di Utara!');
+            } else {
+              showToast(`Dapat ${it.name}! [${collectedCount}/8]`);
+            }
+          }
+        });
+
+        // Target nearest alive player for Monster AI
+        let targetP = { x: player.x, y: player.y, d: Math.hypot(player.x - monster.x, player.y - monster.y) };
+        remotePlayers.forEach(rp => {
+          if (rp.alive) {
+            const d = Math.hypot(rp.x - monster.x, rp.y - monster.y);
+            if (d < targetP.d) targetP = { x: rp.x, y: rp.y, d };
+          }
+        });
+
+        const canSee = hasLineOfSight(monster.x, monster.y, targetP.x, targetP.y);
+        const detectRange = cfg.detectBase + collectedCount * cfg.detectStep;
+        if ((canSee && targetP.d < detectRange) || targetP.d < 4.5) monster.chasing = true;
+        else if (!canSee && targetP.d > detectRange * 0.85) monster.chasing = false;
+
+        monster.pathTimer -= dt;
+        if (monster.pathTimer <= 0) {
+          monster.pathTimer = 0.25;
+          if (monster.chasing) {
+            const next = findNextStep(monster.x, monster.y, targetP.x, targetP.y);
+            monster.targetX = next.x; monster.targetY = next.y;
+          } else if (Math.hypot(monster.targetX - monster.x, monster.targetY - monster.y) < 0.4) {
+            let rx = 1, ry = 1;
+            for (let tries = 0; tries < 25; tries++) {
+              rx = Math.floor(Math.random() * MAP_SIZE); ry = Math.floor(Math.random() * MAP_SIZE);
+              if (!isWall(rx, ry)) break;
+            }
+            const next = findNextStep(monster.x, monster.y, rx + 0.5, ry + 0.5);
+            monster.targetX = next.x; monster.targetY = next.y;
           } else {
-            showToast(`Dapat ${it.name}! (+35% Baterai) [${collectedCount}/6]`);
+            const next = findNextStep(monster.x, monster.y, monster.targetX, monster.targetY);
+            monster.targetX = next.x; monster.targetY = next.y;
           }
         }
-      });
 
-      // Exit Door at MAP[0][13] -> x: 13.5, y: 1.0
-      if (collectedCount >= 6 && Math.hypot(player.x - 13.5, player.y - 1.25) < 0.9) {
+        const mSpeed = monster.chasing ? (cfg.chaseBase + collectedCount * cfg.chaseStep) : cfg.patrolSpeed;
+        const mx = monster.targetX - monster.x, my = monster.targetY - monster.y;
+        const mlen = Math.hypot(mx, my) || 1;
+        monster.x += (mx / mlen) * mSpeed * dt;
+        monster.y += (my / mlen) * mSpeed * dt;
+      }
+
+      // Exit Door at MAP[0][20] -> x: 20.5, y: 1.0
+      if (collectedCount >= 8 && Math.hypot(player.x - 20.5, player.y - 1.25) < 0.95) {
         endGame(true); return;
       }
 
-      // Monster AI with Line-of-Sight Stealth!
+      // Local Danger & Jumpscare
       const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      const canSee = hasLineOfSight(monster.x, monster.y, player.x, player.y);
-      const detectRange = cfg.detectBase + collectedCount * cfg.detectStep + (player.flashlight ? 2.5 : 0);
-
-      if ((canSee && distM < detectRange) || distM < 4.5) {
-        monster.chasing = true;
-      } else if (!canSee && distM > detectRange * 0.85) {
-        monster.chasing = false;
-      }
-
-      monster.pathTimer -= dt;
-      if (monster.pathTimer <= 0) {
-        monster.pathTimer = 0.25;
-        if (monster.chasing) {
-          const next = findNextStep(monster.x, monster.y, player.x, player.y);
-          monster.targetX = next.x; monster.targetY = next.y;
-        } else if (Math.hypot(monster.targetX - monster.x, monster.targetY - monster.y) < 0.4) {
-          let rx = 1, ry = 1;
-          for (let tries = 0; tries < 25; tries++) {
-            rx = Math.floor(Math.random() * MAP_SIZE);
-            ry = Math.floor(Math.random() * MAP_SIZE);
-            if (!isWall(rx, ry)) break;
-          }
-          const next = findNextStep(monster.x, monster.y, rx + 0.5, ry + 0.5);
-          monster.targetX = next.x; monster.targetY = next.y;
-        } else {
-          const next = findNextStep(monster.x, monster.y, monster.targetX, monster.targetY);
-          monster.targetX = next.x; monster.targetY = next.y;
-        }
-      }
-
-      const mSpeed = monster.chasing ? (cfg.chaseBase + collectedCount * cfg.chaseStep) : cfg.patrolSpeed;
-      const mx = monster.targetX - monster.x, my = monster.targetY - monster.y;
-      const mlen = Math.hypot(mx, my) || 1;
-      monster.x += (mx / mlen) * mSpeed * dt;
-      monster.y += (my / mlen) * mSpeed * dt;
-
-      const danger = Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.0));
+      const danger = Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5));
       dangerFill.style.width = `${Math.round(danger * 100)}%`;
       dangerOverlay.style.opacity = (danger * 0.85).toFixed(2);
       const bpm = Math.round(72 + danger * 98);
-      const statusTxt = monster.chasing ? 'CHASE!' : (danger > 0.2 ? 'NEAR' : 'SAFE');
-      bpmReadout.textContent = `♥ ${bpm} BPM • ${statusTxt}`;
+      bpmReadout.textContent = `♥ ${bpm} BPM • ${monster.chasing ? 'CHASE!' : (danger > 0.2 ? 'NEAR' : 'SAFE')}`;
       bpmReadout.style.color = monster.chasing ? '#ef4444' : '#fca5a5';
 
-      if (danger > 0.15 && now > nextHeartbeat) {
-        playHeartbeat(danger);
-        nextHeartbeat = now + Math.max(290, 950 - danger * 650);
-      }
+      if (danger > 0.15 && now > nextHeartbeat) { playHeartbeat(danger); nextHeartbeat = now + Math.max(290, 950 - danger * 650); }
       if (distM < 0.58) triggerJumpscare();
+
+      // Network Sync Broadcast (20Hz)
+      netSyncTimer -= dt;
+      if (netSyncTimer <= 0 && netMode !== 'solo') {
+        netSyncTimer = 0.05;
+        const myName = (playerNameInput.value || 'Survivor').slice(0, 12);
+        if (netMode === 'host' && clientConns.size > 0) {
+          const allP = [{ id: peer ? peer.id : 'host', x: player.x, y: player.y, angle: player.angle, name: myName, alive: player.alive }];
+          remotePlayers.forEach((rp, id) => allP.push({ id, ...rp }));
+          const pkt = {
+            type: 'world', mx: monster.x, my: monster.y, mc: monster.chasing,
+            items: items.map(it => it.collected), collectedCount, players: allP, won: gameState === 'won'
+          };
+          clientConns.forEach(c => { if (c.open) c.send(pkt); });
+        } else if (netMode === 'join' && hostConn && hostConn.open) {
+          hostConn.send({ type: 'state', player: { x: player.x, y: player.y, angle: player.angle, name: myName, alive: player.alive } });
+        }
+      }
     }
 
     // ==========================================
     // PIXEL-BUFFER RAYCASTER RENDERER
     // ==========================================
-    const FOV = Math.PI / 3;
-    const planeLen = Math.tan(FOV / 2);
+    const FOV = Math.PI / 3, planeLen = Math.tan(FOV / 2);
     const zBuffer = new Float32Array(RW);
     let lastTime = performance.now();
 
@@ -930,7 +1104,7 @@
 
       const t = now * 0.001;
       const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      const danger = gameState === 'playing' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.0)) : 0;
+      const danger = gameState === 'playing' ? Math.max(0, Math.min(1, 1 - (distM - 0.8) / 8.5)) : 0;
       const flicker = (Math.sin(t * 19) > 0.93 && Math.sin(t * 47) > 0.4) ? 0.55 : 1.0;
 
       const dirX = Math.cos(player.angle), dirY = Math.sin(player.angle);
@@ -942,28 +1116,18 @@
       const cfgR = DIFFICULTY_PRESETS[currentDiff];
       const lightReach = (player.flashlight ? cfgR.lightOn : cfgR.lightOff) * flicker;
 
-      // 1. Floor & Ceiling
       for (let y = 0; y < RH; y++) {
-        const isFloor = y > halfH;
-        const p = isFloor ? (y - halfH) : (halfH - y);
+        const isFloor = y > halfH, p = isFloor ? (y - halfH) : (halfH - y);
         const rowDist = p === 0 ? 100 : (0.5 * RH) / p;
-        const floorStepX = rowDist * (rayDirX1 - rayDirX0) / RW;
-        const floorStepY = rowDist * (rayDirY1 - rayDirY0) / RW;
-        let fx = player.x + rowDist * rayDirX0;
-        let fy = player.y + rowDist * rayDirY0;
-
-        const baseShade = Math.max(0.08, 1.0 - rowDist / lightReach);
-        const rowOffset = y * RW;
+        const floorStepX = rowDist * (rayDirX1 - rayDirX0) / RW, floorStepY = rowDist * (rayDirY1 - rayDirY0) / RW;
+        let fx = player.x + rowDist * rayDirX0, fy = player.y + rowDist * rayDirY0;
+        const baseShade = Math.max(0.08, 1.0 - rowDist / lightReach), rowOffset = y * RW;
 
         for (let x = 0; x < RW; x++) {
-          const cellX = fx | 0, cellY = fy | 0;
-          const tx = ((fx * 64) & 63), ty = ((fy * 64) & 63);
-          const tidx = (ty << 6) + tx;
-
+          const cellX = fx | 0, cellY = fy | 0, tx = ((fx * 64) & 63), ty = ((fy * 64) & 63), tidx = (ty << 6) + tx;
           let col, shade = baseShade;
-          if (isFloor) {
-            col = floorTex[tidx];
-          } else {
+          if (isFloor) col = floorTex[tidx];
+          else {
             const hasLight = ((cellX + cellY) & 1) === 0;
             col = hasLight ? ceilLightTex[tidx] : ceilTex[tidx];
             if (hasLight && tx >= 12 && tx <= 51 && ty >= 18 && ty <= 45) shade = Math.max(shade, 0.72 * flicker);
@@ -973,7 +1137,6 @@
         }
       }
 
-      // 2. Raycast Multi-Zone Walls
       for (let x = 0; x < RW; x++) {
         const camX = (2 * x / RW) - 1;
         const rayDirX = dirX + planeX * camX, rayDirY = dirY + planeY * camX;
@@ -987,7 +1150,7 @@
         else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
 
         let hit = 0, side = 0;
-        for (let s = 0; s < 36; s++) {
+        for (let s = 0; s < 42; s++) {
           if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
           else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
           if (mapX < 0 || mapY < 0 || mapX >= MAP_SIZE || mapY >= MAP_SIZE) { hit = 1; break; }
@@ -1012,21 +1175,18 @@
 
         let shade = Math.max(0.1, 1.0 - perpDist / lightReach);
         if (side === 1) shade *= 0.82;
-        if (hit === 2 && collectedCount >= 6) shade = Math.max(shade, 0.88);
+        if (hit === 2 && collectedCount >= 8) shade = Math.max(shade, 0.88);
 
         const texStep = 64 / lineH;
         let texPos = (drawStart - origStart) * texStep;
         for (let y = drawStart; y <= drawEnd; y++) {
-          const texY = (texPos | 0) & 63;
-          texPos += texStep;
+          const texY = (texPos | 0) & 63; texPos += texStep;
           buf32[y * RW + x] = shadeABGR(tex[(texY << 6) + texX], shade);
         }
       }
 
-      // 3. VHS Tracking Tear
       if (danger > 0.35) {
-        const glitchLines = Math.floor(danger * 10);
-        for (let g = 0; g < glitchLines; g++) {
+        for (let g = 0; g < Math.floor(danger * 10); g++) {
           const gy = Math.floor(Math.random() * RH), shift = Math.floor((Math.random() - 0.5) * danger * 18);
           if (shift > 0) for (let x = RW - 1; x >= shift; x--) buf32[gy * RW + x] = buf32[gy * RW + x - shift];
         }
@@ -1034,9 +1194,10 @@
 
       ctx.putImageData(imgData, 0, 0);
 
-      // 4. Depth-Sorted Sprites (Detailed Items + Bacteria Entity)
+      // Sprites: Items, Remote Mabar Players, and Bacteria Monster
       const sprites = [];
       items.forEach((it, idx) => { if (!it.collected) sprites.push({ type: 'item', ...it, idx }); });
+      remotePlayers.forEach(rp => { if (rp.alive) sprites.push({ type: 'player', ...rp }); });
       sprites.push({ type: 'monster', x: monster.x, y: monster.y });
       sprites.forEach(s => { s.dist = (player.x - s.x) ** 2 + (player.y - s.y) ** 2; });
       sprites.sort((a, b) => b.dist - a.dist);
@@ -1044,8 +1205,7 @@
       const invDet = 1.0 / (planeX * dirY - dirX * planeY);
       sprites.forEach(s => {
         const sx = s.x - player.x, sy = s.y - player.y;
-        const transX = invDet * (dirY * sx - dirX * sy);
-        const transY = invDet * (-planeY * sx + planeX * sy);
+        const transX = invDet * (dirY * sx - dirX * sy), transY = invDet * (-planeY * sx + planeX * sy);
         if (transY <= 0.15) return;
 
         const screenX = Math.floor((RW / 2) * (1 + transX / transY));
@@ -1053,47 +1213,49 @@
 
         if (s.type === 'item') {
           const itemH = sprH * 0.42, itemW = itemH * 0.78;
-          const bobOffset = Math.sin(t * 4 + s.idx) * (sprH * 0.06);
-          const topY = halfH + sprH * 0.08 + bobOffset;
+          const topY = halfH + sprH * 0.08 + Math.sin(t * 4 + s.idx) * (sprH * 0.06);
           const startX = Math.floor(screenX - itemW / 2), endX = Math.floor(screenX + itemW / 2);
-
           for (let stripe = startX; stripe < endX; stripe++) {
             if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
               const u = (stripe - startX) / itemW;
-              // Bottle / Cassette / Key silhouette detail
-              if (s.kind === 'bottle' && (u < 0.25 || u > 0.75)) {
-                ctx.fillStyle = s.col;
-                ctx.fillRect(stripe, topY + itemH * 0.28, 1, itemH * 0.72);
-              } else {
-                ctx.fillStyle = s.col;
-                ctx.fillRect(stripe, topY, 1, itemH);
-              }
-              if (u > 0.35 && u < 0.55) {
-                ctx.fillStyle = 'rgba(255,255,255,0.65)';
-                ctx.fillRect(stripe, topY + itemH * 0.18, 1, itemH * 0.22);
-              }
+              ctx.fillStyle = s.col;
+              ctx.fillRect(stripe, s.kind === 'bottle' && (u < 0.25 || u > 0.75) ? topY + itemH * 0.28 : topY, 1, s.kind === 'bottle' && (u < 0.25 || u > 0.75) ? itemH * 0.72 : itemH);
+              if (u > 0.35 && u < 0.55) { ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(stripe, topY + itemH * 0.18, 1, itemH * 0.22); }
             }
           }
+        } else if (s.type === 'player') {
+          // Roblox-style Survivor Teammate!
+          const pH = sprH * 0.8, pW = pH * 0.46;
+          const topY = halfH - pH * 0.42;
+          const startX = Math.floor(screenX - pW / 2), endX = Math.floor(screenX + pW / 2);
+          let visible = false;
+          for (let stripe = startX; stripe < endX; stripe++) {
+            if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
+              visible = true;
+              const u = (stripe - startX) / pW;
+              // Green legs
+              ctx.fillStyle = '#22c55e'; ctx.fillRect(stripe, topY + pH * 0.62, 1, pH * 0.38);
+              // Blue Roblox torso
+              ctx.fillStyle = '#3b82f6'; ctx.fillRect(stripe, topY + pH * 0.25, 1, pH * 0.37);
+              // Yellow Roblox head
+              if (u > 0.22 && u < 0.78) { ctx.fillStyle = '#facc15'; ctx.fillRect(stripe, topY, 1, pH * 0.25); }
+            }
+          }
+          if (visible && s.name) {
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(s.name, screenX, topY - 4);
+          }
         } else {
-          // Tall Lanky Bacteria Entity
           const mH = sprH * 0.94, mW = mH * 0.48;
           const topY = halfH - mH * 0.48;
           const startX = Math.floor(screenX - mW / 2), endX = Math.floor(screenX + mW / 2);
-
           for (let stripe = startX; stripe < endX; stripe++) {
             if (stripe >= 0 && stripe < RW && transY < zBuffer[stripe]) {
               const u = (stripe - startX) / mW;
-              if (u < 0.14 || u > 0.86 || (u > 0.30 && u < 0.70)) {
-                ctx.fillStyle = '#070608';
-                ctx.fillRect(stripe, topY + mH * 0.22, 1, mH * 0.78);
-              }
+              if (u < 0.14 || u > 0.86 || (u > 0.30 && u < 0.70)) { ctx.fillStyle = '#070608'; ctx.fillRect(stripe, topY + mH * 0.22, 1, mH * 0.78); }
               if (u > 0.25 && u < 0.75) {
-                ctx.fillStyle = '#100e12';
-                ctx.fillRect(stripe, topY, 1, mH * 0.25);
-                if ((u > 0.33 && u < 0.43) || (u > 0.57 && u < 0.67)) {
-                  ctx.fillStyle = monster.chasing ? '#ff1e2d' : '#f8fafc';
-                  ctx.fillRect(stripe, topY + mH * 0.08, 1, mH * 0.04);
-                }
+                ctx.fillStyle = '#100e12'; ctx.fillRect(stripe, topY, 1, mH * 0.25);
+                if ((u > 0.33 && u < 0.43) || (u > 0.57 && u < 0.67)) { ctx.fillStyle = monster.chasing ? '#ff1e2d' : '#f8fafc'; ctx.fillRect(stripe, topY + mH * 0.08, 1, mH * 0.04); }
               }
             }
           }
