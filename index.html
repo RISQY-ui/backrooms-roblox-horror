@@ -182,6 +182,18 @@
       border-radius: 8px; padding: 10px 12px; margin-bottom: 16px;
       font-size: 12px; color: #e2e8f0; line-height: 1.65;
     }
+    .diff-group {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .diff-btn {
+      padding: 8px 6px; border-radius: 7px; font-size: 12px; font-weight: 800;
+      cursor: pointer; border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06); color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .diff-btn.active[data-diff="easy"] { background: rgba(22, 163, 74, 0.3); border-color: #4ade80; color: #4ade80; }
+    .diff-btn.active[data-diff="normal"] { background: rgba(202, 138, 4, 0.3); border-color: #fde047; color: #fde047; }
+    .diff-btn.active[data-diff="hard"] { background: rgba(220, 38, 38, 0.3); border-color: #f87171; color: #f87171; }
     .primary-btn {
       width: 100%; padding: 12px 16px;
       background: #ca8a04; color: #fff; border: none; border-radius: 8px;
@@ -240,7 +252,7 @@
     <div class="top-bar">
       <div class="vhs-rec">
         <div class="rec-row"><span class="rec-dot"></span> REC • CAM-04</div>
-        <div class="vhs-sub">LVL 0 // BODYCAM POV</div>
+        <div class="vhs-sub">LVL 0 // POV [<span id="modeTag">NORMAL</span>]</div>
       </div>
 
       <div class="obj-box">
@@ -295,6 +307,11 @@
         <div>📦 <strong>Kumpulkan 6 barang</strong> (Almond Water, Kaset VHS, Kunci, dll) di ruangan ber-pilar &amp; lorong.</div>
         <div>👁️ <strong>Hindari Entitas "Howler"</strong> — kamera akan glitch &amp; detak jantung mengeras saat ia dekat!</div>
         <div>🚪 <strong>Temukan Pintu EXIT Hijau</strong> setelah semua barang terkumpul.</div>
+      </div>
+      <div class="diff-group">
+        <button class="diff-btn" data-diff="easy">EASY</button>
+        <button class="diff-btn active" data-diff="normal">NORMAL</button>
+        <button class="diff-btn" data-diff="hard">HARD</button>
       </div>
       <button id="startBtn" class="primary-btn">MASUK KE LEVEL 0</button>
     </div>
@@ -545,6 +562,55 @@
     // ==========================================
     // GAME STATE
     // ==========================================
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        label: 'EASY',
+        patrolSpeed: 1.05,
+        chaseBase: 1.5,
+        chaseStep: 0.11,
+        detectBase: 7.0,
+        detectStep: 0.6,
+        staminaDrain: 20,
+        staminaRegen: 24,
+        lightOn: 11.2,
+        lightOff: 5.8
+      },
+      normal: {
+        label: 'NORMAL',
+        patrolSpeed: 1.25,
+        chaseBase: 1.85,
+        chaseStep: 0.16,
+        detectBase: 9.5,
+        detectStep: 0.9,
+        staminaDrain: 28,
+        staminaRegen: 16,
+        lightOn: 9.5,
+        lightOff: 4.8
+      },
+      hard: {
+        label: 'HARD',
+        patrolSpeed: 1.48,
+        chaseBase: 2.18,
+        chaseStep: 0.21,
+        detectBase: 12.5,
+        detectStep: 1.15,
+        staminaDrain: 34,
+        staminaRegen: 13,
+        lightOn: 7.6,
+        lightOff: 3.6
+      }
+    };
+    let currentDiff = 'normal';
+    const modeTagEl = document.getElementById('modeTag');
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDiff = btn.dataset.diff;
+        modeTagEl.textContent = DIFFICULTY_PRESETS[currentDiff].label;
+      });
+    });
+
     let gameState = 'menu';
     let startTimestamp = 0;
     let player = { x: 7.5, y: 18.5, angle: -Math.PI / 2, stamina: 100, flashlight: true, bob: 0 };
@@ -863,10 +929,11 @@
       moveF -= joyVec.y;
       moveR += joyVec.x;
 
+      const cfg = DIFFICULTY_PRESETS[currentDiff];
       const moving = Math.hypot(moveF, moveR) > 0.05;
       const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight'] || touchSprint) && moving && player.stamina > 1;
-      if (wantsSprint) player.stamina = Math.max(0, player.stamina - 28 * dt);
-      else player.stamina = Math.min(100, player.stamina + 16 * dt);
+      if (wantsSprint) player.stamina = Math.max(0, player.stamina - cfg.staminaDrain * dt);
+      else player.stamina = Math.min(100, player.stamina + cfg.staminaRegen * dt);
       staminaFill.style.width = `${player.stamina}%`;
 
       const speed = wantsSprint ? 3.9 : 2.35;
@@ -910,7 +977,7 @@
 
       // Monster AI
       const distM = Math.hypot(player.x - monster.x, player.y - monster.y);
-      monster.chasing = distM < 9.5 + collectedCount * 0.9;
+      monster.chasing = distM < cfg.detectBase + collectedCount * cfg.detectStep;
       monster.pathTimer -= dt;
       if (monster.pathTimer <= 0) {
         monster.pathTimer = 0.25;
@@ -932,7 +999,7 @@
         }
       }
 
-      const mSpeed = monster.chasing ? (1.85 + collectedCount * 0.16) : 1.25;
+      const mSpeed = monster.chasing ? (cfg.chaseBase + collectedCount * cfg.chaseStep) : cfg.patrolSpeed;
       const mx = monster.targetX - monster.x, my = monster.targetY - monster.y;
       const mlen = Math.hypot(mx, my) || 1;
       monster.x += (mx / mlen) * mSpeed * dt;
@@ -983,7 +1050,8 @@
       const rayDirX1 = dirX + planeX, rayDirY1 = dirY + planeY;
 
       const halfH = Math.floor(RH * 0.5 + player.bob + danger * 2.5 * Math.sin(t * 45));
-      const lightReach = (player.flashlight ? 9.5 : 4.8) * flicker;
+      const cfgR = DIFFICULTY_PRESETS[currentDiff];
+      const lightReach = (player.flashlight ? cfgR.lightOn : cfgR.lightOff) * flicker;
 
       // 1. Textured Floor & Ceiling (with Fluorescent Light Panels!)
       for (let y = 0; y < RH; y++) {
